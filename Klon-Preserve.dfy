@@ -1,4 +1,4 @@
- //include "Ownership.dfy"
+//include "Ownership.dfy"
 include "Ownership-Collect.dfy"
 
 
@@ -347,11 +347,13 @@ lemma MAPPING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : Flow
     ensures forall o <- os :: klonLine(o,m.m[o],m)
     ensures forall o <- os :: klonGeometry(o,m.m[o],m)
     ensures forall o <- os :: klonIdentity(o,m.m[o],m)
-    ensures forall o : Object <- (os_sp.fOut + os_sp.fPvt) :: outside(o,m.o) && (o == m.m[o] != m.o)
+    // ensures forall o : Object <- (os_sp.fOut) :: outside(o,m.o) && (o == m.m[o] != m.o)
+    // ensures forall o : Object <- (os_sp.fPvt) | o != m.o :: outside(o,m.o) && (o == m.m[o])
+    ensures ((os_sp.fPvt) > {}) ==> (os_sp.pivot in os_sp.fPvt)
+    ensures ((cs_sp.fPvt) > {}) ==> (cs_sp.pivot in cs_sp.fPvt)
 
-//    ensures forall o <- (os_sp.fOut + os_sp.fPvt) :: woodReal(o,m.m[o],m)
-    ensures os_sp.fOut + os_sp.fPvt == cs_sp.fOut + cs_sp.fPvt
-
+    // ensures os_sp.fOut == cs_sp.fOut
+    // ensures (os_sp.fPvt - {os_sp.pivot}) == (cs_sp.fPvt - {cs_sp.pivot}
 {
      assert cs_sp == splitThruKlon(os,os_sp,m);
      MAP_THRU_KLON(os,cs,m);
@@ -363,33 +365,89 @@ lemma MAPPING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : Flow
      assert cs_Out == collectOutsideAvoiding(cs,m.c);
 
 
-    assert AllReady(os_sp.fAll);
-    assert AllReady(cs_sp.fAll);
-    assert klonCalid(m);
-    assert os <= m.m.Keys;
-
-
-   assert forall o <- os_sp.fOut :: outside(o, m.o);
-
-
-   assert forall o <- cs_sp.fOut :: (outside(o,m.c));
-   assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: klonLine(k,o,m);
-   assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o)  && (outside(k,m.o)) && (k == o);
-   assert forall o <- cs_sp.fOut :: m.m[o] == o;
+     assert AllReady(os_sp.fAll);
+     assert AllReady(cs_sp.fAll);
+     assert klonCalid(m);
+     assert os <= m.m.Keys;
 
 
 
+     forall k <- os_sp.fOut ensures ((outside(k,m.o)) && (m.m[k] == k)) {
+              var v := m.m[k];   reveal UniqueMapEntry();
+           assert outside(k,m.o);
+           assert outside(v,m.c);
+           assert klonLine(k,v,m);
+           assert klonIdentity(k,v,m);
+           assert k != m.o;
+           assert k == v;
+           forall j <- m.m.Keys ensures (true)
+               {
+                  assert UniqueMapEntry(m.m,j);
+                  assert UniqueMapEntry(m.m,k);
+                  assert ((m.m[j] == m.m[k]) ==> (j == k));
+               }
+     }
+
+//      assert forall o <- os_sp.fOut :: outside(o, m.o);
+//      assert forall o <- os_sp.fOut :: klonLine(o,m.m[o],m);
+//      assert forall o <- os_sp.fOut :: klonIdentity(o,m.m[o],m);
+//      assert forall o <- os_sp.fOut :: (outside(o,m.o)) && (m.m[o] == o);
+
+     assert os_sp.fOut == os_Out;
+     assert cs_sp.fOut == cs_Out;
+            MAP_THRU_KLON(os,cs,m);
+     assert keysAreMappedToValuesByMap(os,cs,m.m);
+     assert m.allInKlon(os);
+            m.ALL_VALUES_IN_KLON_TOO(os);
+            FLATTEN_IN_KLON(os,m);
+     assert cs <= m.m.Values;
+     assert flatten(cs) <= m.m.Values;
+     assert cs_sp.fOut == cs_Out <= m.m.Values;
+
+     forall v <- cs_sp.fOut ensures (true) {
+                  MAP_THRU_KLON(os,cs,m);
+//                MAP_THRU_KLON(os_sp.fOut,cs_sp.fOut,m);
+           assert AllMapEntriesAreUnique(m.m);
+                  ForEverValueThereMustBeAKey(m.m,v);
+           assert exists k <- m.m.Keys :: m.m[k] == v;
+              var k :| (k in m.m.Keys) && (m.m[k] == v);
+           assert klonLine(k,v,m);
+           assert outside(v,m.c);
+           assert outside(k,m.o);
+           assert klonIdentity(k,v,m);
+           assert k != m.o;
+           assert k == v;
+     }
 
 
 
-    // assert os_sp.fOut >= cs_sp.fOut;
-    // assert os_sp.fOut <= cs_sp.fOut;
+     assert forall o <- cs_sp.fOut :: outside(o,m.c);
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: klonLine(k,o,m);
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: klonIdentity(k,o,m);
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (outside(k,m.o));
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: k != m.o;
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: o == m.m[k];
+
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (m.m[k] == k) && (k == o);
+     assert forall o <- cs_sp.fOut :: (m.m[o] == o);
+
+     assert forall o <- os_sp.fOut :: m.m[o] in cs_sp.fOut;
+     assert forall o <- os_sp.fOut :: (m.m[o] == o) && (o in cs_sp.fOut);
+     assert forall o <- os_sp.fOut :: (o in cs_sp.fOut);
+
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (k in os_sp.fOut);
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (outside(k,m.o));
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (o in cs_sp.fOut);
+     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (o in cs_sp.fOut) && (m.m[k] == k);
+
+     assert forall o <- cs_sp.fOut :: (m.m[o] == o) && (o in os_sp.fOut);
 
 
+     assert os_sp.fOut >= cs_sp.fOut;
+     assert os_sp.fOut <= cs_sp.fOut;
+     assert os_sp.fOut == cs_sp.fOut;
 
-}
-
-
+     }
 
 
 
