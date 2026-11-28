@@ -178,6 +178,7 @@ lemma MOVIN_ON_MAP(os: Owner, left : vmap<Object,Object>, right : vmap<Object,Ob
 
      //ensures rv ==> forall o <- os :: objectInKlon(o)
      ensures rv ==> (os <= m.Keys)
+     ensures rv ==> (flatten(os) <= m.Keys)
   {
     //  assert (os <= m.Keys) ==> (forall o <- os :: objectInKlon(o));
     //  AllReady(os) && (os <= m.Keys)
@@ -185,8 +186,11 @@ lemma MOVIN_ON_MAP(os: Owner, left : vmap<Object,Object>, right : vmap<Object,Ob
    }
 
 
-
-
+    lemma ALL_VALUES_IN_KLON_TOO(os : Owner)
+      requires allInKlon(os)
+       ensures (set o <- os :: m[o]) <= m.Values
+       ensures (set o <- flatten(os) :: m[o]) <= m.Values
+   {}
 
 
   predicate ownersInKlon(o : Object) : (rv : bool)
@@ -256,6 +260,7 @@ function {:timeLimit 30} CalidKV(k : Object, v : Object) : (mK : Klon)
    //shojld be calidKV, shouldn't it. GRRRR
     //givne a Calid Klon, add in k:=v to the mapping and get a  Calid result.
     //the heart of the heart of the klon
+    //reverified 28Nob2026  7m20
 
     requires klonReady(this)
     requires klonCalid(this)
@@ -1054,6 +1059,22 @@ lemma FLATTEN_IN_KLON(oo : Owner, m : Klon)
     assert forall k <- m.m.Keys :: flatten({k}) <= m.m.Keys;
    }
 
+
+lemma FMTKFIKF(oo : Owner, vv : Owner, m : Klon)
+  requires klonReady(m)
+  requires oo <= m.m.Keys
+  requires vv == mapThruKlon(oo,m)
+   ensures flatten(oo) <= m.m.Keys
+   ensures mapThruKlon(flatten(oo), m) <= m.m.Values
+   ensures ((mapThruKlon(flatten(oo), m)) != flatten(vv)) !=  ((mapThruKlon(flatten(oo), m)) == flatten(vv))
+   // ensures flatten(vv) <= m.m.Values //NOTE -  flatten(mapThruKlon(oo,m))  != mapThruKlon(flatten(oo),m))
+
+   {
+    assert forall k <- m.m.Keys :: m.objectInKlon(k);
+    assert forall k <- m.m.Keys :: flatten({k}) <= m.m.Keys;
+   }
+
+
 function computeOwnerForClone(oo : Owner, m : Klon) : (nuowner : Owner)
   //given some flattened Owner oo, calculate the mapped / cloned version
   //EXCEPT OWNERS SHOULDNT BE FLATTENNED!!!
@@ -1357,7 +1378,7 @@ lemma {:timeLimit 20} MAP_THRU_KLON(oo : Owner, rv : Owner, m : Klon)
      ensures (m.c in rv) <==> ((m.m[m.o] == m.c) && (m.o in oo))
      ensures forall r <- rv :: var o :| (o in oo) && (m.m[o] == r); klonLine(o,r,m)
      ensures forall r <- rv | outside(r,m.c) :: (r == m.m[r]) && outside(r,m.o) && (m.m[r] in oo)
-     ensures forall r <- rv :: var o :| (o in oo)  && (m.m[o] == r);  strictlyInside(o,m.o) ==> (o != m.m[o])
+     ensures forall r <- rv :: var o :| (o in oo)  && (m.m[o] == r); strictlyInside(o,m.o) ==> (o != m.m[o])
 
      ensures mapThruKlon((set o <- oo | outside(o,m.o)), m) <= rv
      ensures forall o <- rv | outside(o,m.c) :: (o == m.m[o])
@@ -1368,6 +1389,9 @@ lemma {:timeLimit 20} MAP_THRU_KLON(oo : Owner, rv : Owner, m : Klon)
      ensures forall o <- oo :: exists r <- rv :: m.m[o] == r
      ensures forall r <- rv :: exists o <- oo :: m.m[o] == r
 
+     ensures keysAreMappedToValuesByMap(oo,rv,m.m)
+
+     ensures rv <= m.m.Values
  {
     assert rv == (set o <- oo :: m.m[o]);
     assert forall o <- m.m.Keys | outside(o,m.o) :: (o == m.m[o]);

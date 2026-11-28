@@ -2008,6 +2008,7 @@ function collectBeyondPivot(soup : OWNR, pivot : Object) : (rv : Owner)
   ensures forall r <- rv :: inside(pivot, r)
   ensures forall r <- rv :: exists s <- soup :: onlyPivot(s, pivot, r)
   ensures forall r <- rv :: r.Ready()
+  ensures (exists s <- soup :: inside(s,pivot)) <==> (pivot in rv)
   { assume forall s <- soup :: s.Ready(); assume pivot.Ready();
     if (exists s <- soup :: inside(s,pivot)) then (pivot.AMFO) else {} }
 

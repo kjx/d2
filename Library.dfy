@@ -616,7 +616,18 @@ lemma IfAllValuesAreTheirOwnKeysThenAllKeysAreAllValues<E>(m : map<E,E>)
    ensures  AllMapEntriesAreUnique(m)
   {}
 
+lemma ForEverValueThereMustBeAKey<K,V>(m : map<K,V>, v : V)
+  requires v in m.Values
+   ensures exists k <- m.Keys :: m[k] == v
+   {}
 
+predicate keysAreMappedToValuesByMap<K,V>(kk : set<K>, vv : set<V>, m : map<K,V>)
+  requires kk <= m.Keys
+  {
+    && (forall k <- kk :: exists v <- vv :: m[k] == v)
+    && (forall v <- vv :: exists k <- kk :: (k in m.Keys) && (m[k] == v))
+
+  }
 
 
 lemma MapLEQKeysValues<K,V>(am : map<K,V>, bm : map<K,V>)
