@@ -739,7 +739,7 @@ lemma D3CREASE_ME(soup : Owner, pivot : Object, m : Klon)
 
 lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (rv : Owner)
 ///gets all outside owners - avoiding the pivot and any owners reachable ONLY through that.
-///FUCK!! verified  29Nov2026
+///FUCK!! verified  29Nov2026 --- really?? cos do3ns't work now! 01Dec2026
   decreases allAMFOs(soup), 3
    requires forall o <- soup :: o.Ready()
    requires m.Calid()
@@ -762,17 +762,17 @@ lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (r
         collectObjectOutsideAvoiding(o,pivot) ==  collectObjectOutsideAvoiding(m.m[o],m.c)
       )
         {
+          assert soup > {};
           assert klonLine(o,m.m[o],m);
           assert allAMFOs(soup) >= o.AMFO;
           assert 3 > 2;
-          //D3CREASE_SETS(soup,o);
-         // assert (allAMFOs(soup), 3 decreases to allAMFOs({o}), 2);
-           assume (allAMFOs(soup), 3 decreases to allAMFOs({o}), 2);
-   assume o.Ready();
-   assume m.Calid();
-   assume m.o == pivot;
-   assume m.objectInKlon(o);
-   assume klonLine(o,m.m[o],m);
+          D3CREASE_SETS(soup,o);
+   assert (allAMFOs(soup), 3 decreases to allAMFOs({o}), 2);
+   assert o.Ready();
+   assert m.Calid();
+   assert m.o == pivot;
+   assert m.objectInKlon(o);
+   assert klonLine(o,m.m[o],m);
              var lrv := LcollectObjectOutsideAvoiding(o,pivot,m);
           assert lrv ==  collectObjectOutsideAvoiding(o,pivot) == collectObjectOutsideAvoiding(m.m[o],m.c);
         }
@@ -807,6 +807,50 @@ lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (r
                  (set c <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(c,m.c) :: ooo);
 
        }
+
+
+
+
+
+
+lemma MULDOON007(soup : Owner, pivot : Object, m : Klon) returns (rv : Owner)
+  decreases allAMFOs(soup), 3
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+
+   requires forall o <- soup ::
+                 (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
+                 (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo)
+
+    {
+
+///the magic lines?
+// assert forall oo <- soup :: (set ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set ooo <- collectStrictlyInside({oo},pivot) :: ooo);
+// assert (set oo <- soup, ooo <- (set x <- collectStrictlyInside({oo},pivot)) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
+// assert (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
+//
+          assert forall o <- soup ::
+                 (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
+                 (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+    }
+// //FUCKRD--vvvvv
+//           assume (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(o,m.o))      :: ooo) ==
+//                  (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c)) :: ooo);
+//
+// //FUCKRD--vvvvv
+//           assume (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+//                  (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+// //FUCKRD--vvvvv
+//           assume (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+//                  (set c <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(c,m.c) :: ooo);
+//
+//        }
+
+
+
+
 
 
     ///dafny idea = deafine Lone(or whaver) as a set wtih 0,,1 members :-)  val gets the value out??
