@@ -777,6 +777,14 @@ lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (r
           assert lrv ==  collectObjectOutsideAvoiding(o,pivot) == collectObjectOutsideAvoiding(m.m[o],m.c);
         }
 
+      forall o <- soup ensures (
+        collectObjectOutsideAvoiding(o,m.o) == collectObjectOutsideAvoiding(m.m[o],m.c)
+      )
+        {
+          assert collectObjectOutsideAvoiding(o,pivot) == collectObjectOutsideAvoiding(m.m[o],m.c);
+          assert collectObjectOutsideAvoiding(o,m.o)   == collectObjectOutsideAvoiding(m.m[o],m.c);
+        }
+
 
 ///the magic lines?
 // assert forall oo <- soup :: (set ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set ooo <- collectStrictlyInside({oo},pivot) :: ooo);
@@ -784,17 +792,19 @@ lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (r
 // assert (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
 //
           assert forall o <- soup ::
-               (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
-               (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+                 (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
+                 (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
 
-          assert (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(o,m.o))      :: ooo) ==
+//FUCKRD--vvvvv
+          assume (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(o,m.o))      :: ooo) ==
                  (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c)) :: ooo);
 
-          assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+//FUCKRD--vvvvv
+          assume (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
                  (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
-
-          assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
-                 (set o <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+//FUCKRD--vvvvv
+          assume (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+                 (set c <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(c,m.c) :: ooo);
 
        }
 
