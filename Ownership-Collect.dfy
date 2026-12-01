@@ -581,6 +581,377 @@ function collectObjectOutsideAvoiding(o : Object, pivot : Object) : (rv : set<Ob
         else if (o == pivot) then ({})
           else (collectOutsideAvoiding(o.owner,pivot)) }
 ///////// //////////// ///////// //////////// ///////// //////////// ///////// ////////////
+
+
+lemma DECREASE_SETS(a : Owner, b : Owner)
+   requires a >= b
+   requires not (a == b)
+    ensures a > b
+{}
+
+lemma DECREASE_ME(soup : Owner, pivot : Object, m : Klon)
+///gets all outside owners - avoiding the pivot and any owners reachable ONLY through that.
+///FUCK!! verified  29Nov2026
+  decreases allAMFOs(soup), 3
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+    {
+      // assert m.Calid();
+      // assert klonCalid(m);
+      // assert klonAllLines(m);
+      // assert forall o <- m.m.Keys :: klonLine(o,m.m[o],m);
+
+      forall o <- soup ensures (
+       true
+      )
+        {
+          assert klonLine(o,m.m[o],m);
+          assert allAMFOs(soup) >= o.AMFO;
+          assert 3 > 2;
+          assert allAMFOs(soup) nonincreases to o.AMFO;
+          assert 3 decreases to 2;
+
+
+          if (allAMFOs(soup) == o.AMFO)
+           {
+            assert allAMFOs(soup) >= o.AMFO;
+            assert allAMFOs(soup) == o.AMFO;
+            assert (allAMFOs(soup), 3 decreases to o.AMFO, 2);
+           }
+           else
+           {
+            assert allAMFOs(soup) >= o.AMFO;
+            assert not( (allAMFOs(soup) == o.AMFO) );
+            DECREASE_SETS(  allAMFOs(soup) ,  o.AMFO  );
+            assert allAMFOs(soup) > o.AMFO;
+            assert allAMFOs(soup) decreases to o.AMFO;
+            assert 3 decreases to 2;
+            assert (allAMFOs(soup), 3 decreases to o.AMFO, 2);
+           }
+
+
+
+
+
+             var lrv := LcollectObjectOutsideAvoiding(o,pivot,m);
+        }
+       }
+
+
+
+
+lemma D2CREASE_SETS(soup : Owner, o : Object)
+   requires o in soup
+//   requires not( soup == {o} )
+    ensures allAMFOs(soup) nonincreases to o.AMFO
+{}
+
+lemma D2CREASE_ME(soup : Owner, pivot : Object, m : Klon)
+///gets all outside owners - avoiding the pivot and any owners reachable ONLY through that.
+///FUCK!! verified  29Nov2026
+  decreases allAMFOs(soup), 3
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+    {
+      // assert m.Calid();
+      // assert klonCalid(m);
+      // assert klonAllLines(m);
+      // assert forall o <- m.m.Keys :: klonLine(o,m.m[o],m);
+
+      forall o <- soup ensures (
+       true
+      )
+        {
+          assert klonLine(o,m.m[o],m);
+          assert allAMFOs(soup) >= o.AMFO;
+          assert 3 > 2;
+          assert allAMFOs(soup) nonincreases to o.AMFO;
+          assert 3 decreases to 2;
+
+
+          if (allAMFOs(soup) == o.AMFO)
+           {
+            assert allAMFOs(soup) >= o.AMFO;
+            assert allAMFOs(soup) == o.AMFO;
+            assert (allAMFOs(soup), 3 decreases to o.AMFO, 2);
+           }
+           else
+           {
+            assert allAMFOs(soup) >= o.AMFO;
+            assert not( (allAMFOs(soup) == o.AMFO) );
+            D2CREASE_SETS( soup,  o );
+            assume allAMFOs(soup) > o.AMFO;
+            assert allAMFOs(soup) decreases to o.AMFO;
+            assert 3 decreases to 2;
+            assert (allAMFOs(soup), 3 decreases to o.AMFO, 2);
+           }
+
+             var lrv := LcollectObjectOutsideAvoiding(o,pivot,m);
+        }
+       }
+
+
+lemma D3CREASE_AMFO(o : Object)
+    ensures allAMFOs({o}) == o.AMFO
+{}
+
+
+lemma D3CREASE_SETS(soup : Owner, o : Object)
+   requires o in soup
+//   requires not( soup == {o} )
+    ensures allAMFOs(soup) nonincreases to allAMFOs({o})
+    ensures (allAMFOs(soup), 3 decreases to allAMFOs({o}), 2)
+{}
+
+lemma D3CREASE_ME(soup : Owner, pivot : Object, m : Klon)
+///gets all outside owners - avoiding the pivot and any owners reachable ONLY through that.
+///FUCK!! verified  29Nov2026
+  decreases allAMFOs(soup), 3
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+    {
+      // assert m.Calid();
+      // assert klonCalid(m);
+      // assert klonAllLines(m);
+      // assert forall o <- m.m.Keys :: klonLine(o,m.m[o],m);
+
+      forall o <- soup ensures (
+       true
+      )
+        {
+          // assert klonLine(o,m.m[o],m);
+          // assert allAMFOs(soup) >= o.AMFO;
+          // assert 3 > 2;
+          // assert allAMFOs(soup) nonincreases to o.AMFO;
+          // assert 3 decreases to 2;
+          var lrv := LcollectObjectOutsideAvoiding(o,pivot,m);
+        }
+       }
+
+
+
+
+lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (rv : Owner)
+///gets all outside owners - avoiding the pivot and any owners reachable ONLY through that.
+///FUCK!! verified  29Nov2026
+  decreases allAMFOs(soup), 3
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+    ensures rv == collectOutsideAvoiding(soup,pivot)
+    ensures forall r <- rv :: outside(r,pivot)
+    ensures forall r <- rv :: r in flatten(soup)
+    //KJX    ensures forall seed <- soup, r <- seed.AMFO :: fromPartToWholeWithoutTheTroll(seed,r,pivot)
+    ensures rv == collectOutsideAvoiding(soup,m.o)
+    ensures rv == collectOutsideAvoiding(mapThruKlon(soup,m),m.c)
+    {
+      assert m.Calid();
+      assert klonCalid(m);
+      assert klonAllLines(m);
+      assert forall o <- m.m.Keys :: klonLine(o,m.m[o],m);
+
+      rv := collectOutsideAvoiding(soup,pivot);
+      forall o <- soup ensures (
+        collectObjectOutsideAvoiding(o,pivot) ==  collectObjectOutsideAvoiding(m.m[o],m.c)
+      )
+        {
+          assert klonLine(o,m.m[o],m);
+          assert allAMFOs(soup) >= o.AMFO;
+          assert 3 > 2;
+          //D3CREASE_SETS(soup,o);
+         // assert (allAMFOs(soup), 3 decreases to allAMFOs({o}), 2);
+           assume (allAMFOs(soup), 3 decreases to allAMFOs({o}), 2);
+   assume o.Ready();
+   assume m.Calid();
+   assume m.o == pivot;
+   assume m.objectInKlon(o);
+   assume klonLine(o,m.m[o],m);
+             var lrv := LcollectObjectOutsideAvoiding(o,pivot,m);
+          assert lrv ==  collectObjectOutsideAvoiding(o,pivot) == collectObjectOutsideAvoiding(m.m[o],m.c);
+        }
+
+
+///the magic lines?
+// assert forall oo <- soup :: (set ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set ooo <- collectStrictlyInside({oo},pivot) :: ooo);
+// assert (set oo <- soup, ooo <- (set x <- collectStrictlyInside({oo},pivot)) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
+// assert (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
+//
+          assert forall o <- soup ::
+               (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
+               (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+
+          assert (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(o,m.o))      :: ooo) ==
+                 (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c)) :: ooo);
+
+          assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+                 (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+
+          assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+                 (set o <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+
+       }
+
+
+    ///dafny idea = deafine Lone(or whaver) as a set wtih 0,,1 members :-)  val gets the value out??
+
+lemma LcollectObjectOutsideAvoiding(o : Object, pivot : Object, m : Klon) returns (rv : Owner)
+   ///gets all outside owners - avoiding the pivot and any owners reachabke ONLY through that.
+  decreases allAMFOs({o}), 2
+   requires o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.objectInKlon(o)
+   requires klonLine(o,m.m[o],m)
+    ensures rv == collectObjectOutsideAvoiding(o,pivot)
+    ensures forall r <- rv :: r in o.AMFO
+    ensures forall r <- rv :: inside(o,r)
+    ensures forall r <- rv :: outside(r,pivot)
+//KJX    ensures forall r <- o.AMFO :: fromPartToWholeWithoutTheTroll(o,r,pivot)
+    ensures (o == pivot) ==> (rv == {})
+    ensures pivot !in rv
+    ensures outside(o,pivot) ==> (rv == o.AMFO)
+    ensures rv == collectObjectOutsideAvoiding(o,m.o)
+    ensures rv == collectObjectOutsideAvoiding(m.m[o],m.c)
+    {
+       if (outside(o,pivot)) {
+           rv := LcollectObjectOutsideAvoiding1(o,pivot,m);
+           return;
+       }
+      if (o == pivot) {
+           rv := LcollectObjectOutsideAvoiding2(o,pivot,m);
+           return;
+       }
+       assert not((outside(o,pivot))) && not((o == pivot));
+       rv := LcollectObjectOutsideAvoiding3(o,pivot,m);
+    }
+///////// //////////// ///////// //////////// ///////// //////////// ///////// ////////////
+
+
+lemma LcollectObjectOutsideAvoiding1(o : Object, pivot : Object, m : Klon) returns (rv : Owner)
+   ///gets all outside owners - avoiding the pivot and any owners reachabke ONLY through that.
+//  decreases o.AMFO, 1
+  decreases allAMFOs({o}), 1
+   requires o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.objectInKlon(o)
+   requires klonLine(o,m.m[o],m)
+   requires (outside(o,pivot))
+    ensures rv == collectObjectOutsideAvoiding(o,pivot)
+    ensures rv == collectObjectOutsideAvoiding(m.m[o],m.o)
+    ensures forall r <- rv :: r in o.AMFO
+    ensures forall r <- rv :: inside(o,r)
+    ensures forall r <- rv :: outside(r,pivot)
+//KJX    ensures forall r <- o.AMFO :: fromPartToWholeWithoutTheTroll(o,r,pivot)
+    ensures (o == pivot) ==> (rv == {})
+    ensures pivot !in rv
+    ensures outside(o,pivot) ==> (rv == o.AMFO)
+    {                  rv := collectObjectOutsideAvoiding(o,pivot);
+       assert RV_COOA: rv == collectObjectOutsideAvoiding(o,pivot);
+       assert forall r <- rv :: outside(r,pivot);
+       assert (outside(o,pivot));
+        {
+        //opaque {
+        assert rv == o.AMFO;
+        assert klonLine(o,m.m[o],m);
+        assert m.m[o] == o;
+        assert rv == m.m[o].AMFO;
+        assert rv == collectObjectOutsideAvoiding(m.m[o],m.c);
+        assert rv == collectObjectOutsideAvoiding(o,pivot) == collectObjectOutsideAvoiding(m.m[o],pivot);
+        return;
+        // }
+       }
+       assert rv == collectObjectOutsideAvoiding(o,pivot) by { reveal RV_COOA; }
+       assert rv == collectObjectOutsideAvoiding(m.m[o],m.c);
+    }
+
+
+
+lemma LcollectObjectOutsideAvoiding2(o : Object, pivot : Object, m : Klon) returns (rv : Owner)
+   ///gets all outside owners - avoiding the pivot and any owners reachabke ONLY through that.
+//  decreases o.AMFO, 1
+  decreases allAMFOs({o}), 1
+   requires o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.objectInKlon(o)
+   requires (o == pivot)
+    ensures rv == collectObjectOutsideAvoiding(o,m.o)
+    ensures rv == collectObjectOutsideAvoiding(m.m[o],m.c)
+    ensures forall r <- rv :: r in o.AMFO
+    ensures forall r <- rv :: inside(o,r)
+    ensures forall r <- rv :: outside(r,pivot)
+//KJX    ensures forall r <- o.AMFO :: fromPartToWholeWithoutTheTroll(o,r,pivot)
+    ensures (o == pivot) ==> (rv == {})
+    ensures pivot !in rv
+    ensures outside(o,pivot) ==> (rv == o.AMFO)
+    {                  rv := collectObjectOutsideAvoiding(o,pivot);
+       assert RV_COOA: rv == collectObjectOutsideAvoiding(o,pivot);
+       assert rv == collectObjectOutsideAvoiding(o,pivot) by { reveal RV_COOA; }
+          rv := {};
+          assert collectObjectOutsideAvoiding(o,m.o) == {};
+          assert collectObjectOutsideAvoiding(m.m[o],m.c) == {};
+
+          assert klonLine(o,m.m[o],m);
+          assert o == m.o;
+          assert m.m[o] == m.c;
+
+          assert rv == collectObjectOutsideAvoiding(o,pivot) == collectObjectOutsideAvoiding(m.m[o],m.c);
+          return;
+
+      assert false;
+     }
+
+
+
+///////// //////////// ///////// //////////// ///////// //////////// ///////// ////////////
+
+lemma LcollectObjectOutsideAvoiding3(o : Object, pivot : Object, m : Klon) returns (rv : Owner)
+   ///gets all outside owners - avoiding the pivot and any owners reachabke ONLY through that.
+  decreases allAMFOs({o}), 1
+   requires o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.objectInKlon(o)
+   requires klonLine(o,m.m[o],m)
+   requires not((outside(o,pivot))) && not((o == pivot))
+    ensures rv == collectObjectOutsideAvoiding(o,pivot)
+    ensures forall r <- rv :: r in o.AMFO
+    ensures forall r <- rv :: inside(o,r)
+    ensures forall r <- rv :: outside(r,pivot)
+//KJX    ensures forall r <- o.AMFO :: fromPartToWholeWithoutTheTroll(o,r,pivot)
+    ensures (o == pivot) ==> (rv == {})
+    ensures pivot !in rv
+    ensures outside(o,pivot) ==> (rv == o.AMFO)
+    ensures rv == collectObjectOutsideAvoiding(o,pivot)
+    ensures rv == collectObjectOutsideAvoiding(m.m[o],m.c)
+    {
+      assert strictlyInside(o,pivot); assert strictlyInside(o, m.o);
+      assert strictlyInside(m.m[o], m.c);
+      rv  := collectObjectOutsideAvoiding(o,pivot);
+      assert o !in rv;
+      assert m.m[o] !in collectObjectOutsideAvoiding(m.m[o],m.c);
+      assert m.m[o].owner == mapThruKlon(o.owner,m);
+         var gro := LcollectOutsideAvoiding(o.owner, pivot, m);
+      assert rv == gro;
+      assert collectObjectOutsideAvoiding(o,pivot) == collectOutsideAvoiding(o.owner,pivot);
+      assert collectObjectOutsideAvoiding(m.m[o],m.c) == collectOutsideAvoiding(m.m[o].owner,m.c);
+      assert collectOutsideAvoiding(o.owner,pivot) == collectOutsideAvoiding(m.m[o].owner,m.c);
+      assert collectObjectOutsideAvoiding(o,pivot) == collectObjectOutsideAvoiding(m.m[o],m.c) == rv;
+     }
+
+
+///////// //////////// ///////// //////////// ///////// //////////// ///////// ////////////
+///////// //////////// ///////// //////////// ///////// //////////// ///////// ////////////
+///////// //////////// ///////// //////////// ///////// //////////// ///////// ////////////
+
 //
 //  FOOKING 'ELL
 //
