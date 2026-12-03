@@ -786,18 +786,29 @@ lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (r
         }
 
 
+
 ///the magic lines?
 // assert forall oo <- soup :: (set ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set ooo <- collectStrictlyInside({oo},pivot) :: ooo);
 // assert (set oo <- soup, ooo <- (set x <- collectStrictlyInside({oo},pivot)) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
 // assert (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
 //
+
+    assert forall o <- soup ::
+        collectObjectOutsideAvoiding(o,m.o) == collectObjectOutsideAvoiding(m.m[o],m.c);
+
+// MULDOON009(soup,pivot,
+//   (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo),
+//   (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo),
+//   m);
+
+
           assert forall o <- soup ::
                  (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
                  (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
 
 //FUCKRD--vvvvv
-          assume (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(o,m.o))      :: ooo) ==
-                 (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c)) :: ooo);
+          // assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
+          //        (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
 
 //FUCKRD--vvvvv
           assume (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
@@ -813,32 +824,73 @@ lemma LcollectOutsideAvoiding(soup : Owner, pivot : Object, m : Klon) returns (r
 
 
 
-lemma MULDOON007(soup : Owner, pivot : Object, m : Klon) returns (rv : Owner)
+lemma MULDOON007(soup : Owner, pivot : Object, m : Klon)
+ //equational version of getting from forall o x(o) == x'(o)
+ //to set o x(o) == set o x'(o)
+ //have made some progress but not all the way - 02Dec2026
   decreases allAMFOs(soup), 3
    requires forall o <- soup :: o.Ready()
    requires m.Calid()
    requires m.o == pivot
    requires m.allInKlon(soup)
 
-   requires forall o <- soup ::
-                 (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
-                 (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo)
+  //  requires forall o <- soup ::
+  //                (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
+  //                (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo)
 
+   requires forall o <- soup ::
+        collectObjectOutsideAvoiding(o,m.o) == collectObjectOutsideAvoiding(m.m[o],m.c)
     {
 
 ///the magic lines?
 // assert forall oo <- soup :: (set ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set ooo <- collectStrictlyInside({oo},pivot) :: ooo);
 // assert (set oo <- soup, ooo <- (set x <- collectStrictlyInside({oo},pivot)) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
 // assert (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo) == (set oo <- soup, ooo <- collectStrictlyInside({oo},pivot) :: ooo);
-//
+
+
+          //actually works :-)  //doesnt mean much...
           assert forall o <- soup ::
                  (set ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
                  (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+
+          assert forall o <- soup ::
+                 (set ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) <=
+                             collectObjectOutsideAvoiding(o,m.o);  //REAL MEN R TUFF
+          assert forall o <- soup ::
+                 (set ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) >=
+                             collectObjectOutsideAvoiding(o,m.o);  //REAL MEN R TUFF
+          assert forall o <- soup ::
+                 (set ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+                             collectObjectOutsideAvoiding(o,m.o);  //REAL MEN R TUFF
+
+          assert (set o <- soup :: (set ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo)) ==
+                 (set o <- soup :: (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo));
     }
-// //FUCKRD--vvvvv
-//           assume (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(o,m.o))      :: ooo) ==
-//                  (set o <- soup, ooo <-  (set ooo <- collectObjectOutsideAvoiding(m.m[o],m.c)) :: ooo);
+
+//  assert (set o <- soup, ooo <- (set x <- collectObjectOutsideAvoiding(o,m.o)) :: ooo) ==
+//         (set o <- soup, ooo <- (set x <- collectObjectOutsideAvoiding(m.m[o],m.c)) :: ooo);
 //
+//           assert (set o <- soup, ooo <- (set x <- collectObjectOutsideAvoiding(o,m.o)) :: ooo) ==
+//                  (set o <- soup,        ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo);
+//
+//           assert (set o <- soup, ooo <- (set x <- collectObjectOutsideAvoiding(m.m[o],m.c)) :: ooo) ==
+//                  (set o <- soup,        ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+
+
+//doesnt work
+            //  assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) <=
+            //         (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+            //  assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) >=
+            //         (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+            //  assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o)      :: ooo) ==
+            //         (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+//
+//         assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo) ==
+//                (set c <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(c,m.c) :: ooo);
+//
+//         assert (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+//                (set c <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(c,m.c) :: ooo);
+
 // //FUCKRD--vvvvv
 //           assume (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
 //                  (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
@@ -846,14 +898,212 @@ lemma MULDOON007(soup : Owner, pivot : Object, m : Klon) returns (rv : Owner)
 //           assume (set o <- soup, ooo <- collectObjectOutsideAvoiding(o,m.o) :: ooo) ==
 //                  (set c <- mapThruKlon(soup,m), ooo <- collectObjectOutsideAvoiding(c,m.c) :: ooo);
 //
-//        }
 
 
 
 
+
+
+lemma MULDOON008(soup : Owner, pivot : Object, m : Klon)
+ //equational version of getting from forall o x(o) == x'(o)
+ //to set o x(o) == set o x'(o)
+ //have made some progress but not all the way - 02Dec2026
+  decreases allAMFOs(soup), 3
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+
+   requires forall o <- soup ::
+        collectObjectOutsideAvoiding(o,m.o) == collectObjectOutsideAvoiding(m.m[o],m.c)
+
+    {
+//       var omo := (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo);
+//       var cmc := (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+//
+//       assert omo == cmc;     //works down to here but not further on
+//       cant obviously export the result.
+
+    forall  x <- (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo)
+       ensures (x in  (set o <- soup, ooo <- collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo))
+         {
+           assert exists e <- soup :: x in collectObjectOutsideAvoiding(e,m.o);
+           var e :| e in soup && (x in collectObjectOutsideAvoiding(e,m.o));
+           assert collectObjectOutsideAvoiding(e,m.o) == collectObjectOutsideAvoiding(m.m[e],m.c);
+           assert x in collectObjectOutsideAvoiding(m.m[e],m.c);
+           assert x in (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+         }
+
+   //wont verify because usual crap reasons
+    // assert forall  x <- (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo)
+    //    ::  (x in  (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo));
+    }
+
+    // forall  x <- (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo)
+    //    ensures (x in  (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo))
+    //      {
+    //        assert exists e <- soup :: x in collectObjectOutsideAvoiding(e,m.o);
+    //        var e :| e in soup && (x in collectObjectOutsideAvoiding(e,m.o));
+    //        assert collectObjectOutsideAvoiding(e,m.o) == collectObjectOutsideAvoiding(m.m[e],m.c);
+    //        assert x in collectObjectOutsideAvoiding(m.m[e],m.c);
+    //        assert x in (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+    //      }
+
+//       assert forall x <- (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo) ::
+//               x in  (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+//
+//       assert forall x <- (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo) ::
+//               x in  (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo);
+//
+//       assert (set o <- soup, ooo <-  coll/lectObjectOutsideAvoiding(o,m.o) :: ooo) ==
+//              (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
 
 
     ///dafny idea = deafine Lone(or whaver) as a set wtih 0,,1 members :-)  val gets the value out??
+
+
+lemma MULDOON009(soup : Owner, pivot : Object, omo : Owner, cmc : Owner, m : Klon)
+ //equational version of getting from forall o x(o) == x'(o)
+ //to set o x(o) == set o x'(o)
+ //have made some progress but not all the way - 02Dec2026
+  decreases allAMFOs(soup), 2
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+
+   requires forall o <- soup ::
+        collectObjectOutsideAvoiding(o,m.o) == collectObjectOutsideAvoiding(m.m[o],m.c)
+
+   requires omo == (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo)
+   requires cmc == (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo)
+
+    ensures omo == cmc
+
+    {
+      assert omo == (set o <- soup, ooo <-  collectObjectOutsideAvoiding(o,m.o) :: ooo);
+      assert cmc == (set o <- soup, ooo <-  collectObjectOutsideAvoiding(m.m[o],m.c) :: ooo);
+
+      assert omo == cmc;
+
+      assert omo == collectOutsideAvoiding(soup,m.o);
+      assert cmc == collectOutsideAvoiding(mtk(soup,m),m.c);
+    }
+
+
+
+
+lemma MULDOON002(a : Owner, b : Object, m : Klon)
+ requires a <= m.m.Keys
+ requires b in m.m.Keys
+  ensures mapThruKlon(a,m)+{m.m[b]} == mapThruKlon(a+{b},m)
+{}
+
+
+lemma MULDOON003(a : Owner, b : Owner, m : Klon)
+ requires a <= m.m.Keys
+ requires b <= m.m.Keys
+  ensures mapThruKlon(a,m)+mapThruKlon(b,m) == mapThruKlon(a+b,m)
+{}
+
+
+
+lemma MULDOON004(soup : Owner, s : Object, pivot : Object)
+ //equational version of getting from forall o x(o) == x'(o)
+ //to set o x(o) == set o x'(o)
+ //have made some progress but not all the way - 02Dec2026
+  decreases allAMFOs(soup), 2
+   requires forall o <- soup :: o.Ready()
+   requires s.Ready()
+   requires s !in soup
+
+   ensures collectOutsideAvoiding(soup+{s},pivot) == collectOutsideAvoiding(soup,pivot) + collectObjectOutsideAvoiding(s,pivot)
+   {}
+
+
+
+
+lemma MULDOON005(soup : Owner, s : Object, m : Klon)
+ //equational version of getting from forall o x(o) == x'(o)
+ //to set o x(o) == set o x'(o)
+ //have made some progress but not all the way - 02Dec2026
+  decreases allAMFOs(soup), 2, 5
+   requires forall o <- soup :: o.Ready()
+   requires s.Ready()
+   requires s !in soup
+   requires m.Calid()
+   requires m.allInKlon(soup)
+   requires soup <= m.m.Keys
+   requires m.objectInKlon(s)
+
+   requires forall o <- soup ::
+            collectObjectOutsideAvoiding(o,m.o) == collectObjectOutsideAvoiding(m.m[o],m.c)
+   requires collectObjectOutsideAvoiding(s,m.o) == collectObjectOutsideAvoiding(m.m[s],m.c)
+   requires collectOutsideAvoiding(soup,m.o)    == collectOutsideAvoiding(mtk(soup,m),m.c)
+
+   ensures  collectOutsideAvoiding(soup+{s},m.o) == collectOutsideAvoiding(mtk(soup+{s},m),m.c)
+{
+  MULDOON004(soup,        s,      m.o);
+  assert collectOutsideAvoiding(soup+{s},m.o) == collectOutsideAvoiding(soup,m.o) + collectObjectOutsideAvoiding(s,m.o);
+
+  MULDOON004(mtk(soup,m), m.m[s], m.c);
+  MULDOON002(soup,s,m);
+  assert mtk(soup+{s},m) == mtk(soup,m) + {m.m[s]};
+  assert collectOutsideAvoiding(mtk(soup+{s},m),m.c) == collectOutsideAvoiding(mtk(soup,m),m.c) + collectObjectOutsideAvoiding(m.m[s],m.c);
+}
+
+lemma MULDOON006(soup : Owner, pivot : Object, m : Klon)
+ //equational version of getting from forall o x(o) == x'(o)
+ //to set o x(o) == set o x'(o)
+ //have made some progress but not all the way - 02Dec2026
+  decreases allAMFOs(soup), 2, 10
+   requires forall o <- soup :: o.Ready()
+   requires m.Calid()
+   requires m.o == pivot
+   requires m.allInKlon(soup)
+   requires soup <= m.m.Keys
+
+   requires forall o <- soup ::
+        collectObjectOutsideAvoiding(o,m.o) == collectObjectOutsideAvoiding(m.m[o],m.c)
+{
+  var s := soup;
+  var t : Owner := {};
+  var c : Owner := {};
+  assert s + t == soup;
+  assert s !! t;
+  while s != {}
+    decreases s
+    invariant t <= soup
+    invariant s <= soup
+    invariant forall o <- t :: o.Ready()
+    // invariant c == collectOutsideAvoiding(t,m.o)
+    // invariant c == collectOutsideAvoiding(mtk(t,m),m.c)
+    invariant s +  t == soup
+    invariant s !! t
+    invariant forall u <- t :: u.Ready()
+  {
+    var old_s := s;
+    var old_t := t;
+    var old_c := c;
+    var y : Object;
+    y :| y in s;
+    assert  collectObjectOutsideAvoiding(y,m.o) == collectObjectOutsideAvoiding(m.m[y],m.c);
+    assert s + t == soup;
+    assert y in s; assert y !in t;
+    s := s - {y};
+    //assert (s + t) == (soup - {y});
+    //assert s + t == soup;
+    assert old_s decreases to s;
+    c := c + collectObjectOutsideAvoiding(y,m.o);
+    MULDOON004(t,y,m.o);
+    MULDOON004(mtk(t,m),m.m[y],m.c);
+
+    assert y !in t;
+    MULDOON005(t,y,m);
+    t := t + {y};
+  }
+}
+
 
 lemma LcollectObjectOutsideAvoiding(o : Object, pivot : Object, m : Klon) returns (rv : Owner)
    ///gets all outside owners - avoiding the pivot and any owners reachabke ONLY through that.
