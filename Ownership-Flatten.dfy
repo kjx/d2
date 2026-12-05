@@ -1,6 +1,6 @@
 include "Ownership.dfy"
 include "Ownership-Collect.dfy"
-include "Klon-Preserve.dfy"
+//include "Klon-Preserve.dfy"
 
 //originally named Ownership-Dunno cos I didn't know whwat else to call it
 //perhaps functions wiht the PIVOT stay here ("Onwership-Pivot")
@@ -609,22 +609,22 @@ function flownerExistentialStictlyOutside(soup : OWNR, pivot : Object) : (rv : O
 
 
 
-
-
-lemma DOUBLE_SPLIT(os : Owner, cs : Owner, os_sp : FlownerSplit, cs_sp : FlownerSplit, m : Klon)
-  requires AllReady(flatten(os)) && AllReady(flatten(cs))
-  requires klonCalid(m)
-  requires m.m.Keys >= os
-  requires cs == mapThruKlon(os,m)
-  requires flownerSplitOK(os, m.o, os_sp)
-  requires flownerSplitOK(cs, m.c, cs_sp)
-   ensures os_sp.fAll == flownerAll(os)
-   ensures cs_sp.fAll == flownerAll(cs)
- {
-   assert os_sp.fSin == flownerStrictlyInside(os,m.o);
-   assert cs_sp.fSin == flownerStrictlyInside(cs,m.c);
-   //FOREST_FOOD(os_sp.fSin, cs_sp.fSin, m);
- }
+//
+//
+// lemma DOUBLE_SPLIT(os : Owner, cs : Owner, os_sp : FlownerSplit, cs_sp : FlownerSplit, m : Klon)
+//   requires AllReady(flatten(os)) && AllReady(flatten(cs))
+//   requires klonCalid(m)
+//   requires m.m.Keys >= os
+//   requires cs == mapThruKlon(os,m)
+//   requires flownerSplitOK(os, m.o, os_sp)
+//   requires flownerSplitOK(cs, m.c, cs_sp)
+//    ensures os_sp.fAll == flownerAll(os)
+//    ensures cs_sp.fAll == flownerAll(cs)
+//  {
+//    assert os_sp.fSin == flownerStrictlyInside(os,m.o);
+//    assert cs_sp.fSin == flownerStrictlyInside(cs,m.c);
+//    //FOREST_FOOD(os_sp.fSin, cs_sp.fSin, m);
+//  }
 
 
 
