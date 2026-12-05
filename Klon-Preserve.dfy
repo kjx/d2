@@ -352,8 +352,8 @@ lemma MAPPING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : Flow
     ensures ((os_sp.fPvt) > {}) ==> (os_sp.pivot in os_sp.fPvt)
     ensures ((cs_sp.fPvt) > {}) ==> (cs_sp.pivot in cs_sp.fPvt)
 
-    // ensures os_sp.fOut == cs_sp.fOut
-    // ensures (os_sp.fPvt - {os_sp.pivot}) == (cs_sp.fPvt - {cs_sp.pivot}
+    ensures os_sp.fOut == cs_sp.fOut
+    ensures (os_sp.fPvt - {os_sp.pivot}) == (cs_sp.fPvt - {cs_sp.pivot})
 {
      assert cs_sp == splitThruKlon(os,os_sp,m);
      MAP_THRU_KLON(os,cs,m);
@@ -962,6 +962,9 @@ MAPPING_PIVOT(ob,ob_sp, cb,cb_sp,  m);
 
 //     assert (co_sp.fOut >= cb_sp.fOut);
 
+MAPPING_OUTSIDE(oo,oo_sp, co,co_sp,  m);
+MAPPING_OUTSIDE(ob,ob_sp, cb,cb_sp,  m);
+    assert (co_sp.fOut >= cb_sp.fOut);
 
 
 //
@@ -993,7 +996,6 @@ lemma {:timeLimit 15} FLOWER_JOIN_All(oo : Owner, ob : Bound, pivot : Object)
   requires AllReady(flatten(oo))
   requires AllReady(flatten(ob))
   requires pivot.Ready()
-
   requires collectStrictlyInside(oo,pivot)  >= collectStrictlyInside(ob,pivot)
   requires collectBeyondPivot(oo,pivot)     >= collectBeyondPivot(ob,pivot)
   requires collectOutsideAvoiding(oo,pivot) >= collectOutsideAvoiding(ob,pivot)
@@ -1002,7 +1004,7 @@ lemma {:timeLimit 15} FLOWER_JOIN_All(oo : Owner, ob : Bound, pivot : Object)
            collectStrictlyInside(ob,pivot) + (collectBeyondPivot(ob,pivot) + collectOutsideAvoiding(ob,pivot))
 
    ensures flatten(oo) >= collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot))
-   ensures flatten(oo) == collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot))
+   ensures flatten(oo) <= collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot))
    ensures flatten(ob) == collectStrictlyInside(ob,pivot) + (collectBeyondPivot(ob,pivot) + collectOutsideAvoiding(ob,pivot))
    ensures flatten(oo) >= flatten(ob)
 //   ensures stupidlyHappy(oo,ob,pivot)
@@ -1108,6 +1110,10 @@ FLOWNER_SHORTCUT_OnlyBeyond(os, m.o, os_sp.fPvt);
 FLOWNER_SHORTCUT_OnlyBeyond(cs, m.c, cs_sp.fPvt);
    assert cs_sp.fPvt == collectBeyondPivot(cs, m.c);
  LEMMA_collectBeyondPivot1(cs, m.c, cs_sp.fPvt);
+
+  //from older version
+  //  assert os_sp.fSin == flownerStrictlyInside(os,m.o);
+  //  assert cs_sp.fSin == flownerStrictlyInside(cs,m.c);
 
  }
 
