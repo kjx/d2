@@ -67,6 +67,9 @@ method  {:timeLimit 30} {:verify true} Xlone_Set_Field(k : Object, v : Object, n
 
   modifies v`fields
 {
+  assert m'.SuperCalidFragilistic();
+  assert klonCalid(m');
+
   assert k.fields == old(k.fields);  assert k.fields.Keys == old(k.fields.Keys);
   assert v.Valid();
   assert v.AllFieldsValid() by { assert v.Valid(); }
@@ -89,6 +92,7 @@ assert (forall z <- m'.m.Keys | z != v :: z.fields == old(z.fields));
   assert emKeys == m'.m.Keys;
   assert forall z <- emKeys :: m'.OwnersLineKV(z, m'.m[z]);
   assert forall z <- emKeys :: m'.CalidLineKV(z, m'.m[z]);
+  assert forall z <- emKeys :: klonLine(z, m'.m[z], m');
 
 assert m'.AllLinesCalid();
 
@@ -205,6 +209,11 @@ forall m <- v.fields.Keys  ensures ( v.FieldValidNV(m, v.fields[m]))  //by
 
 assert u.OwnersWithin(m'.hns({u})); //OK
 assert u.Valid(); //OK
+assert klonLine(t,u,m');
+assert klonBound(t,u,m');
+assert u.Context(m'.hns({u}));
+assert u in m'.m.Values;
+assert u in m'.hns();
 assert u.Context(m'.hns()); //OK
 
 //  assert forall z <- emKeys :: m'.OwnersLineKV(z, m'.m[z]);  //NOT-OK
@@ -216,6 +225,12 @@ assert u.Context(m'.hns()); //OK
   v.ValidMeansAllFieldsValid();
   assert v.AllFieldsValid();
   assert v.Valid();
+assert klonLine(k,v,m');
+assert klonBound(k,v,m');
+assert v.Context(m'.hns({v}));
+assert v in m'.m.Values;
+assert v in m'.hns();
+assert v.Context(m'.hns()); //OK
   assert v.Ready(); //should be trivial!
   assert v.Context(m'.hns()); //or umm.
 

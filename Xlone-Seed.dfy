@@ -235,8 +235,9 @@ m := Klon(me,
                             flatten(clbound));
 
 //19Sep assert m.m == me;  assert m.oHeap == oHeap;
-// assert forall x <- me.Values :: x.Context(me.Values+oHeap) by { reveal ME_VALUES; }
-// assert forall x <- m.m.Values :: x.Context(m.m.Values+oHeap);
+assert forall x <- me.Values :: x.Context(me.Values+oHeap) by { reveal ME_VALUES; }
+assert forall x <- m.m.Values :: x.Context(m.m.Values+oHeap);
+assert (forall x <- m.m.Values :: x.Context(m.hns()));
 // assert (m.m.Values+oHeap)+{} == (m.m.Values+oHeap) by { PLUS_EMPTY(m.m.Values, oHeap); }
 // assert forall x <- m.m.Values :: x.Context((m.m.Values+oHeap)+{});
 // assert m.hns() == (m.m.Values+oHeap)+{} == (m.m.Values+oHeap) by { PLUS_EMPTY(m.m.Values, oHeap); }
@@ -272,7 +273,7 @@ assert c == m.c == m.m[m.o];
 
   assert (forall x <- m.oHeap :: x.Context(m.oHeap));
   assert (forall x <- m.m.Values :: x.Context(m.hns()));
-  assert klonHeap(m); KLON_HEAP_VALID(m);
+  assert klonHeap(m);
   assert forall  x <- m.m.Keys :: x.Valid() && m.m[x].Valid();
 forall k <- m.m.Keys ensures klonLine(k, m.m[k], m) //by
  {

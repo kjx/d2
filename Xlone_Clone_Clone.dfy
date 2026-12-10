@@ -102,6 +102,7 @@ assert klonCalid(rm);
 
 print "CCC 1001 HERE! WEESA HERE!\n";
 
+
   k.ExtraReady();
 
   var rowner := mapThruKlon(k.owner, rm); ///dunno when I wrote it but...

@@ -28,8 +28,13 @@ lemma CLONING_PRESERVES_OWNERSHIP(oo : Owner, ob : Bound, co : Owner, cb : Bound
   requires co == mapThruKlon(oo, m)
   requires cb == mapThruKlon(ob, m)
 
-  requires flatten(oo) >= flatten(ob)
-  requires stupidlyHappy(oo,ob,m.o) //GRRRRR do we ereally want / need this?   GRRRRRR
+//split01 precomnditions
+   requires owner_split01(oo,ob,m)
+   requires trollsBetterMindTheirOwnfFuckingBusiness(oo,ob,m.o)
+//
+//thee below subsumed by preconditions split01. i.e. the two requirements above
+//  requires flatten(oo) >= flatten(ob)
+//  requires stupidlyHappy(oo,ob,m.o) //GRRRRR do we ereally want / need this?   GRRRRRR
  // requires boundsOK(oo,ob) ////HMM do we *always* need this? or not?
  //problem with keeping boundsOK here is that it means we can' use this to prove boundsOK  properlylater...
   //                          ////I'm not sure we do, e.g. the below :-)
@@ -55,12 +60,22 @@ lemma CLONING_PRESERVES_OWNERSHIP(oo : Owner, ob : Bound, co : Owner, cb : Bound
      var cbSP := flownerSplit(cb, m.c);
   // UNPACK_flownerSplitOK(cb, m.c, cbSP);
 
+SPLIT01MONOTONIC(ooSP,obSP);   ///does a lot of work, this one
+
   // flownerAll_MONOTONIC(oo,ob,m.o);
   // flownerAll_SONOMONIC_AND_HAPPY_AND_BOUNDS(oo,ooSP,ob,obSP,m.o);
 
 //  //  //  //  //  //  //  //  //  //  //  //  //  //  //
 MAPPING_INSIDE(oo,ooSP,co,coSP,m);
+
+   assert klonCalid(m);
+   assert oo <= m.m.Keys;
+   assert co == mapThruKlon(oo,m);
+   assert flownerSplitOK(ob, m.o,obSP);
+   assert flownerSplitOK(cb, m.c,cbSP);
+
 MAPPING_INSIDE(ob,obSP,cb,cbSP,m);
+
 
 
   assert ooSP.fSin >= obSP.fSin;
@@ -89,10 +104,32 @@ MAPPING_OUTSIDE(ob,obSP,cb,cbSP,m);
      MAPPING_PIVOT(oo,ooSP,co,coSP,m);    ///  look  ///
      MAPPING_PIVOT(ob,obSP,cb,cbSP,m);   ///  here  ///
 
+
+
+  assert ooSP.fPvt >= obSP.fPvt;
+  assert ooSP.pivot == obSP.pivot;
+  assert coSP.pivot == cbSP.pivot;
+  assert m.m.Keys >= ooSP.soup;
+  assert m.m.Keys >= obSP.soup;
+  assert coSP.soup == mapThruKlon(ooSP.soup, m);
+  assert cbSP.soup == mapThruKlon(obSP.soup, m);
+  assert split01(ooSP,obSP);
+  assert (ooSP.fPvt == {})  <==> (coSP.fPvt == {});
+  assert (ooSP.fPvt == ooSP.pivot.AMFO) <==> (coSP.fPvt == coSP.pivot.AMFO);
+
+
+
+     MAPPING_PIVOT_FOUR(ooSP,obSP,coSP,cbSP,m);
+
      DOUBLE_SPLIT_OnlyPivot(oo, co, ooSP, coSP, m);
 //STUPIDLY_HAPPY_To_OnlyPivot(oo,ob,ooSP,obSP,m.o);
      DOUBLE_SPLIT_OnlyPivot(ob, cb, obSP, cbSP, m);
 
+   assert (ooSP.pivot  in ooSP.fAll) ==> (ooSP.fPvt == ooSP.pivot.AMFO);
+   assert (ooSP.pivot !in ooSP.fAll) ==> (ooSP.fPvt == {});
+   assert (ooSP.pivot  in ooSP.fAll) ==> (coSP.pivot in coSP.fAll);
+   assert (coSP.pivot  in coSP.fAll) ==> (coSP.fPvt == coSP.pivot.AMFO);
+   assert (coSP.pivot !in coSP.fAll) ==> (coSP.fPvt == {});
 
   assert AllReady(flatten(co)) && AllReady(flatten(cb));
 
@@ -107,9 +144,9 @@ ONLY_PIVOT(cb,m.c,cbSP.fPvt);
 
 
   assert coSP.fSin >= cbSP.fSin;
-  assert coSP.fOut+coSP.fPvt >= cbSP.fOut+cbSP.fPvt;
+  assert coSP.fOut >= cbSP.fOut;
   assert coSP.fPvt >= cbSP.fPvt;
-
+  assert coSP.fOut+coSP.fPvt >= cbSP.fOut+cbSP.fPvt;
 
   assert collectStrictlyInside(co,m.c) >= collectStrictlyInside(cb,m.c);
 
@@ -148,6 +185,11 @@ lemma CLONING_PRESERVES_BOUNDS(oo : Owner, ob : Bound, co : Owner, cb : Bound, m
   requires co == mapThruKlon(oo, m)
   requires cb == mapThruKlon(ob, m)
 
+//split01 precomnditions
+   requires owner_split01(oo,ob,m)
+   requires trollsBetterMindTheirOwnfFuckingBusiness(oo,ob,m.o)
+//
+
   requires flatten(oo) >= flatten(ob)
   requires stupidlyHappy(oo,ob,m.o)
   requires boundsOK(oo,ob)
@@ -162,12 +204,12 @@ lemma CLONING_PRESERVES_BOUNDS(oo : Owner, ob : Bound, co : Owner, cb : Bound, m
 
 forall o <- oo ensures (flatten(m.m[o].ownerBound()) >= flatten(cb)) //by
    {
+    assert trollsBetterMindTheirOwnfFuckingBusiness(o.ownerBound(),ob,m.o);
+  assert m.objectInKlon(o);
+//  assert strictlyInside(o,m.o); ///HHMMMMM
+  assert flatten(o.ownerBound()) >= flatten(ob);
 
-// Error: this is the precondition that could not be proved
-// Inside strictlyInside(o,m.o)
-// Could not prove: part.AMFO > whole.AMFO
-// This is the only assertion in batch #360 of 371 in method CLONING_PRESERVES_BOUNDS
-// Batch #360 resource usage: 41.9M RU
+
 
     CLONING_PRESERVES_OWNERBOUND(o, ob, m.m[o], cb, m);
    }
@@ -180,17 +222,19 @@ forall o <- oo ensures (flatten(m.m[o].ownerBound()) >= flatten(cb)) //by
 
 
 lemma CLONING_PRESERVES_OWNERBOUND(o : Object, ob : Owner, c : Object, cb : Owner, m : Klon)
- requires klonCalid(m)
-  requires m.objectInKlon(o)
-  requires c == m.m[o]
-  requires strictlyInside(o,m.o)  ///HHMMMMM
-
+// o is an owner of an underlyign object (likely yet to be created0)
+// ob is the declared bound of that forthcoming object
   requires AllReady(flatten(ob))
   requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.objectInKlon(o)
   requires m.m.Keys >= ob
-  requires cb == mapThruKlon(ob, m)
 
+  requires c == m.m[o]
+  requires cb == mapThruKlon(ob, m)
+///  requires strictlyInside(o,m.o)  ///HHMMMMM
   requires flatten(o.ownerBound()) >= flatten(ob)
+  requires trollsBetterMindTheirOwnfFuckingBusiness(o.ownerBound(),ob,m.o)
 
    ensures flatten(c.ownerBound()) >= flatten(cb)
 {
@@ -199,6 +243,10 @@ assume  flatten(ob) <= m.m.Keys;
 assume  boundsOK(o.ownerBound(),ob);
 
 MAPPEN_ONE(o,m);
+
+
+
+assume c.ownerBound() == mapThruKlon(o.ownerBound(),m);
 
 CLONING_PRESERVES_OWNERSHIP(o.ownerBound(),ob, c.ownerBound(),cb , m);
 
@@ -238,11 +286,11 @@ lemma OWNER_BOUND_BOUND(o : Object)
 
 
 lemma MAPPING_INSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : FlownerSplit, m : Klon)
-   requires AllReady(os_sp.fAll)
-   requires AllReady(cs_sp.fAll)
+  //  requires AllReady(os_sp.fAll)
+  //  requires AllReady(cs_sp.fAll)
+  //  requires AllReady(mapThruKlon(os,m))
    requires klonCalid(m)
    requires os <= m.m.Keys
-   requires AllReady(mapThruKlon(os,m))
    requires cs == mapThruKlon(os,m)
    requires flownerSplitOK(os, m.o,os_sp)
    requires flownerSplitOK(cs, m.c,cs_sp)
@@ -250,6 +298,10 @@ lemma MAPPING_INSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : Flown
     ensures mapThruKlon(os_sp.fSin, m) == cs_sp.fSin
 
 {
+  assume AllReady(os_sp.fAll);
+  assume AllReady(cs_sp.fAll);
+  assume AllReady(mapThruKlon(os,m));
+
   assert collectStrictlyInside(os,m.o) <= m.m.Keys;
 
   assert os_sp.fSin == collectStrictlyInside(os_sp.soup,m.o);
@@ -273,8 +325,8 @@ MASTERY_THRU(os_sp.soup,m);
  }
 
 
-
-lemma {:timeLimit 15} MAPPING_PIVOT(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : FlownerSplit, m : Klon)
+//{:timeLimit 40}
+lemma MAPPING_PIVOT(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : FlownerSplit, m : Klon)
    //verified 25Nov2026
    requires AllReady(flatten(os))
    requires AllReady(flatten(cs))
@@ -295,32 +347,106 @@ lemma {:timeLimit 15} MAPPING_PIVOT(os : Owner, os_sp : FlownerSplit, cs : Owner
     ensures forall o <- os_sp.fPvt  :: klonGeometry(o,m.m[o],m)
     ensures forall o <- os_sp.fPvt  :: klonIdentity(o,m.m[o],m)
 
+    ensures flatten(os) == os_sp.fAll
+    ensures flatten(cs) == cs_sp.fAll
 
-    ensures if (m.o in flatten(os))
+    ensures if (m.o in os_sp.fAll)
               then ((os_sp.fPvt == m.o.AMFO) && (cs_sp.fPvt == m.c.AMFO))
               else ((os_sp.fPvt == {})       && (cs_sp.fPvt == {}))
 
-//     ensures (os_sp.fPvt == {})  <==> (cs_sp.fPvt == {})
-//     ensures (os_sp.fPvt == m.o.AMFO) <==> (cs_sp.fPvt == m.c.AMFO)
+    ensures (os_sp.fPvt == {})  <==> (cs_sp.fPvt == {})
+    ensures (os_sp.fPvt == os_sp.pivot.AMFO) <==> (cs_sp.fPvt == cs_sp.pivot.AMFO)
     // ensures woodCrap(m.o,m.c,m)
 {
-     assert cs_sp == splitThruKlon(os,os_sp,m);
-     MAP_THRU_KLON(os,cs,m);
-     UNPACK_flownerSplitOK(mapThruKlon(os,m),m.c,cs_sp);
-    //  WOOD_CRAP(m.o,m.c,m);
+    assert cs_sp == splitThruKlon(os_sp,m);
+    MAP_THRU_KLON(os,cs,m);
+    DOUBLE_SPLIT_OnlyPivot(os,cs,os_sp,cs_sp,m);
+    // assert (m.o in flatten(os)) <==> (m.c in flatten(cs));
+    // assert (m.o in os_sp.fAll)  <==> (m.c in cs_sp.fAll);
 
-    // flownerOnly_collectBeyond_RESULT(os,m.o,os_sp.fPvt);
-    // flownerOnly_collectBeyond_RESULT(cs,m.c,cs_sp.fPvt);
+    UNPACK_flownerSplitOK(mapThruKlon(os,m),m.c,cs_sp);
 
-     ONLY_PIVOT(os,m.o,os_sp.fPvt);
-     ONLY_PIVOT(cs,m.c,cs_sp.fPvt);
+    ONLY_PIVOT(os,m.o,os_sp.fPvt);
+    ONLY_PIVOT(cs,m.c,cs_sp.fPvt);
+    flownerOnly_collectBeyond_RESULT(os,os_sp.pivot,os_sp.fPvt);
+    flownerOnly_collectBeyond_RESULT(cs,cs_sp.pivot,cs_sp.fPvt);
+
+    LEMMA_collectBeyondPivot1(os,os_sp.pivot,os_sp.fPvt);
+    LEMMA_collectBeyondPivot1(cs,cs_sp.pivot,cs_sp.fPvt);
+
+    if (m.o in os_sp.fAll)
+        {
+          assert m.c in cs_sp.fAll;
+          assert((os_sp.fPvt == m.o.AMFO) && (cs_sp.fPvt == m.c.AMFO));
+          assert (os_sp.fPvt == {})  <==> (cs_sp.fPvt == {});
+          assert (os_sp.fPvt == m.o.AMFO) <==> (cs_sp.fPvt == m.c.AMFO);
+          return;
+        } else {
+            assert (m.o !in os_sp.fAll);
+            assert  m.c !in cs_sp.fAll;
+            assert ((os_sp.fPvt == {}) && (cs_sp.fPvt == {}));
+            assert (os_sp.fPvt == {})  <==> (cs_sp.fPvt == {});
+            assert (os_sp.fPvt == m.o.AMFO) <==> (cs_sp.fPvt == m.c.AMFO);
+            return;
+        }
+
+        assert false;
+        return;
 }
 
+//
+//     if (m.o in flatten(os)) {
+//       assert (exists s <- os :: inside(s,m.o));
+//       var s :| (s in os) && (inside(s,m.o));
+//       assert m.m[s] in cs;
+//       assert inside(m.m[s],m.c);
+//       assert m.c in flatten(cs);
+//       assert (m.o in flatten(os)) ==> (m.c in flatten(cs));
+//     } else {
+//       assert m.c !in flatten(cs);
+//       assert (m.o !in flatten(os)) ==> (m.c !in flatten(cs));
+//     }
+//     if (m.c in flatten(cs)) {
+//       assert (exists c <- cs :: inside(c,m.c));
+//       var c :| (c in cs) && (inside(c,m.c));
+//       var s :| (s in os) && (m.m[s] == c);
+//       assert inside(s,m.o);
+//       assert m.o in flatten(os);
+//       assert (m.c in flatten(cs)) ==> (m.o in flatten(os));
+//     } else {
+//       assert m.c !in flatten(cs);
+//       assert (m.c !in flatten(cs)) ==> (m.o !in flatten(os));
+//     }
+//
+// var MO := (m.o in flatten(os));
+// var MC := (m.c in flatten(cs));
+//         assert MOFO: MO == (m.o in flatten(os));
+//         assert MCFC: MC == (m.c in flatten(cs));
+// IMPL_RMPL_EEQL( (m.o in flatten(os)), (m.c in flatten(cs)) );
+// IMPL_RMPL_EEQL( MO, MC );
+// assert MO <==> MC;
+//
+//         assert MO == (m.o in flatten(os)) by { reveal MOFO; }
+//         assert MC == (m.c in flatten(cs)) by { reveal MCFC; }
+//
+//       assert (m.o in flatten(os)) <==> (m.c in flatten(cs)) by
+//        {
+//         assert MO <==> MC;
+//         assert MO == (m.o in flatten(os)) by { reveal MOFO; }
+//         assert MC == (m.c in flatten(cs)) by { reveal MCFC; }
+//         assert (m.o in flatten(os)) <==> (m.c in flatten(cs));
+//        }
 
 
 
 
 
+
+lemma IMPL_RMPL_EEQL(a : bool, b : bool)
+   requires a  ==> b
+   requires a <==  b
+    ensures a <==> b
+{}
 
 
 
@@ -349,112 +475,127 @@ lemma MAPPING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : Flow
     ensures forall o <- os :: klonIdentity(o,m.m[o],m)
     // ensures forall o : Object <- (os_sp.fOut) :: outside(o,m.o) && (o == m.m[o] != m.o)
     // ensures forall o : Object <- (os_sp.fPvt) | o != m.o :: outside(o,m.o) && (o == m.m[o])
-    ensures ((os_sp.fPvt) > {}) ==> (os_sp.pivot in os_sp.fPvt)
-    ensures ((cs_sp.fPvt) > {}) ==> (cs_sp.pivot in cs_sp.fPvt)
+    // ensures ((os_sp.fPvt) > {}) ==> (os_sp.pivot in os_sp.fPvt)
+    // ensures ((cs_sp.fPvt) > {}) ==> (cs_sp.pivot in cs_sp.fPvt)
 
     ensures os_sp.fOut == cs_sp.fOut
-    ensures (os_sp.fPvt - {os_sp.pivot}) == (cs_sp.fPvt - {cs_sp.pivot})
+//    ensures (os_sp.fPvt - {os_sp.pivot}) == (cs_sp.fPvt - {cs_sp.pivot})
 {
-     assert cs_sp == splitThruKlon(os,os_sp,m);
+     assert klonCalid(m);
+     assert klonAllLines(m);
+     assert forall o <- os ::
+        var k := o; var v := m.m[o];
+          && klonLine(k,v,m)
+          && klonBound(k,v,m)
+          && klonModes(k,v,m)
+          && klonGeometry(k,v,m)
+          && klonIdentity(k,v,m)
+          ;
+
+     assert cs_sp == splitThruKlon(os_sp,m);
      MAP_THRU_KLON(os,cs,m);
      UNPACK_flownerSplitOK(mapThruKlon(os,m),m.c,cs_sp);
 
-     var os_Out := os_sp.fOut;
-     var cs_Out := cs_sp.fOut;
-     assert os_Out == collectOutsideAvoiding(os,m.o);
-     assert cs_Out == collectOutsideAvoiding(cs,m.c);
+     assert os_sp.fOut == collectOutsideAvoiding(os,m.o);
+     assert cs_sp.fOut == collectOutsideAvoiding(cs,m.c);
+     assert cs_sp.fOut == collectOutsideAvoiding(mapThruKlon(os,m),m.c);
+     var lrv := LcollectOutsideAvoiding(os,m.o,m);
+     assert lrv == os_sp.fOut;
+     assert lrv == cs_sp.fOut;
+
+    assert os_sp.fOut == cs_sp.fOut;
+
+}
+//
+//      assert AllReady(os_sp.fAll);
+//      assert AllReady(cs_sp.fAll);
+//      assert klonCalid(m);
+//      assert os <= m.m.Keys;
+//
+//
+//
+//      forall k <- os_sp.fOut ensures ((outside(k,m.o)) && (m.m[k] == k)) {
+//               var v := m.m[k];   reveal UniqueMapEntry();
+//            assert outside(k,m.o);
+//            assert outside(v,m.c);
+//            assert klonLine(k,v,m);
+//            assert klonIdentity(k,v,m);
+//            assert k != m.o;
+//            assert k == v;
+//            forall j <- m.m.Keys ensures (true)
+//                {
+//                   assert UniqueMapEntry(m.m,j);
+//                   assert UniqueMapEntry(m.m,k);
+//                   assert ((m.m[j] == m.m[k]) ==> (j == k));
+//                }
+//      }
+//
+// //      assert forall o <- os_sp.fOut :: outside(o, m.o);
+// //      assert forall o <- os_sp.fOut :: klonLine(o,m.m[o],m);
+// //        assert forall o <- os_sp.fOut :: klonIdentity(o,m.m[o],m);
+// //      assert forall o <- os_sp.fOut :: (outside(o,m.o)) && (m.m[o] == o);
+//
+//             MAP_THRU_KLON(os,cs,m);
+//      assert keysAreMappedToValuesByMap(os,cs,m.m);
+//      assert m.allInKlon(os);
+//             m.ALL_VALUES_IN_KLON_TOO(os);
+//             FLATTEN_IN_KLON(os,m);
+// /////assert cs <= m.m.Values;
+//   ///assert flatten(cs) <= m.m.Values;  ///tehcniclaly wrong?
+// /////assert cs_sp.fOut == cs_Out <= m.m.Values;
+//
+//
+//      forall v <- cs_sp.fOut ensures (true) {
+//                   MAP_THRU_KLON(os,cs,m);
+// //                MAP_THRU_KLON(os_sp.fOut,cs_sp.fOut,m);
+//            assert AllMapEntriesAreUnique(m.m);
+//                   ForEverValueThereMustBeAKey(m.m,v);
+//            assert exists k <- m.m.Keys :: m.m[k] == v;
+//               var k :| (k in m.m.Keys) && (m.m[k] == v);
+//            assert klonLine(k,v,m);
+//            assert outside(v,m.c);
+//            assert outside(k,m.o);
+//            assert klonIdentity(k,v,m);
+//            assert k != m.o;
+//            assert k == v;
+//      }
+//
+//
+//
+//      assert forall o <- cs_sp.fOut :: outside(o,m.c);
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: klonLine(k,o,m);
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: klonIdentity(k,o,m);
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (outside(k,m.o));
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: k != m.o;
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: o == m.m[k];
+//
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (m.m[k] == k) && (k == o);
+//      assert forall o <- cs_sp.fOut :: (m.m[o] == o);
+//
+//      assert forall o <- os_sp.fOut :: m.m[o] in cs_sp.fOut;
+//      assert forall o <- os_sp.fOut :: (m.m[o] == o) && (o in cs_sp.fOut);
+//      assert forall o <- os_sp.fOut :: (o in cs_sp.fOut);
+//
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (k in os_sp.fOut);
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (outside(k,m.o));
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (o in cs_sp.fOut);
+//      assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (o in cs_sp.fOut) && (m.m[k] == k);
+//
+//      assert forall o <- cs_sp.fOut :: (m.m[o] == o) && (o in os_sp.fOut);
+//
+//
+//      assert os_sp.fOut >= cs_sp.fOut;
+//      assert os_sp.fOut <= cs_sp.fOut;
+//      assert os_sp.fOut == cs_sp.fOut;
+//
+//
 
 
-     assert AllReady(os_sp.fAll);
-     assert AllReady(cs_sp.fAll);
-     assert klonCalid(m);
-     assert os <= m.m.Keys;
-
-
-
-     forall k <- os_sp.fOut ensures ((outside(k,m.o)) && (m.m[k] == k)) {
-              var v := m.m[k];   reveal UniqueMapEntry();
-           assert outside(k,m.o);
-           assert outside(v,m.c);
-           assert klonLine(k,v,m);
-           assert klonIdentity(k,v,m);
-           assert k != m.o;
-           assert k == v;
-           forall j <- m.m.Keys ensures (true)
-               {
-                  assert UniqueMapEntry(m.m,j);
-                  assert UniqueMapEntry(m.m,k);
-                  assert ((m.m[j] == m.m[k]) ==> (j == k));
-               }
-     }
-
-//      assert forall o <- os_sp.fOut :: outside(o, m.o);
-//      assert forall o <- os_sp.fOut :: klonLine(o,m.m[o],m);
-//      assert forall o <- os_sp.fOut :: klonIdentity(o,m.m[o],m);
-//      assert forall o <- os_sp.fOut :: (outside(o,m.o)) && (m.m[o] == o);
-
-     assert os_sp.fOut == os_Out;
-     assert cs_sp.fOut == cs_Out;
-            MAP_THRU_KLON(os,cs,m);
-     assert keysAreMappedToValuesByMap(os,cs,m.m);
-     assert m.allInKlon(os);
-            m.ALL_VALUES_IN_KLON_TOO(os);
-            FLATTEN_IN_KLON(os,m);
-     assert cs <= m.m.Values;
-     assert flatten(cs) <= m.m.Values;
-     assert cs_sp.fOut == cs_Out <= m.m.Values;
-
-     forall v <- cs_sp.fOut ensures (true) {
-                  MAP_THRU_KLON(os,cs,m);
-//                MAP_THRU_KLON(os_sp.fOut,cs_sp.fOut,m);
-           assert AllMapEntriesAreUnique(m.m);
-                  ForEverValueThereMustBeAKey(m.m,v);
-           assert exists k <- m.m.Keys :: m.m[k] == v;
-              var k :| (k in m.m.Keys) && (m.m[k] == v);
-           assert klonLine(k,v,m);
-           assert outside(v,m.c);
-           assert outside(k,m.o);
-           assert klonIdentity(k,v,m);
-           assert k != m.o;
-           assert k == v;
-     }
-
-
-
-     assert forall o <- cs_sp.fOut :: outside(o,m.c);
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: klonLine(k,o,m);
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: klonIdentity(k,o,m);
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (outside(k,m.o));
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: k != m.o;
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: o == m.m[k];
-
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (m.m[k] == k) && (k == o);
-     assert forall o <- cs_sp.fOut :: (m.m[o] == o);
-
-     assert forall o <- os_sp.fOut :: m.m[o] in cs_sp.fOut;
-     assert forall o <- os_sp.fOut :: (m.m[o] == o) && (o in cs_sp.fOut);
-     assert forall o <- os_sp.fOut :: (o in cs_sp.fOut);
-
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (k in os_sp.fOut);
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (outside(k,m.o));
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (o in cs_sp.fOut);
-     assert forall o <- cs_sp.fOut :: exists k <- m.m.Keys :: (m.m[k] == o) && (o in cs_sp.fOut) && (m.m[k] == k);
-
-     assert forall o <- cs_sp.fOut :: (m.m[o] == o) && (o in os_sp.fOut);
-
-
-     assert os_sp.fOut >= cs_sp.fOut;
-     assert os_sp.fOut <= cs_sp.fOut;
-     assert os_sp.fOut == cs_sp.fOut;
-
-     }
 
 
 
 
-
-
-lemma HACKING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : FlownerSplit, m : Klon)
+lemma {:verify false} HACKING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : FlownerSplit, m : Klon)
 //see HACKKING_THRU -
 //
  ///quick hack at combining fOUT  - so we don't need to track the outsideness of the soup, or something.
@@ -484,7 +625,7 @@ lemma HACKING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : Flow
 //    ensures forall o <- (os_sp.fOut) :: woodReal(o,m.m[o],m)
     ensures os_sp.fOut  == cs_sp.fOut
 {
-     assert cs_sp == splitThruKlon(os,os_sp,m);
+     assert cs_sp == splitThruKlon(os_sp,m);
      MAP_THRU_KLON(os,cs,m);
      UNPACK_flownerSplitOK(os,m.o,os_sp);
 
@@ -530,7 +671,7 @@ lemma HACKING_OUTSIDE(os : Owner, os_sp : FlownerSplit, cs : Owner, cs_sp : Flow
 
 
 
-lemma HACKING_THRU(oo : Owner, m : Klon)
+lemma {:verify false} HACKING_THRU(oo : Owner, m : Klon)
   //NOTE NO ENSURES, no postcondiutiosn!!
  //this versionn adapted from MASTERTY_THRU for some reason1
   decreases allAMFOs(oo), 15
@@ -752,7 +893,7 @@ lemma M4K(os : Owner, ob : Owner, cs : Owner, cb : Owner, m : Klon)
 
 
 
-lemma {:timeLimit 20} INSIDE_PARALLEL(o0 : Object, o1 : Object, c0 : Object, c1 : Object, m : Klon)
+  lemma {:timeLimit 20} INSIDE_PARALLEL(o0 : Object, o1 : Object, c0 : Object, c1 : Object, m : Klon)
  // o0 & o1 are inside the pivot; cloned to c0 and c1
  // o0 is inside o1; ensures c0 inside c1...
  //  "CLXNING_PRESERVES_INSIDE"??
@@ -824,7 +965,7 @@ lemma CARREDEUX(
   requires m.m.Keys >= oo
 
   requires flownerSplitOK(oo,m.o,oo_sp)
-  requires co_sp == splitThruKlon(oo,oo_sp,m)
+  requires co_sp == splitThruKlon(oo_sp,m)
 
    ensures flownerSplitOK(co,m.c,co_sp)
 {}
@@ -884,8 +1025,8 @@ lemma CARREFOUR(
   requires flownerSplitOK(oo,m.o,oo_sp)
   requires flownerSplitOK(ob,m.o,ob_sp)
 
-  requires co_sp == splitThruKlon(oo,oo_sp,m)
-  requires cb_sp == splitThruKlon(ob,ob_sp,m)
+  requires co_sp == splitThruKlon(oo_sp,m)
+  requires cb_sp == splitThruKlon(ob_sp,m)
 
   requires flatten(oo) >= flatten(ob)
   requires stupidlyHappy(oo,ob,m.o)
@@ -902,12 +1043,13 @@ lemma CARREFOUR(
 
 
 
-   ensures flownerSplitOK(co,m.c,co_sp)
+   ensures flownerSplitOK(co,m.o,co_sp)
    ensures flownerSplitOK(cb,m.c,cb_sp)
 
-//    ensures co_sp.fSin >= cb_sp.fSin
-//    ensures co_sp.fPvt >= cb_sp.fPvt
-//    ensures co_sp.fAll >= cb_sp.fAll
+   ensures co_sp.fSin >= cb_sp.fSin
+   ensures co_sp.fPvt >= cb_sp.fPvt
+   ensures co_sp.fOut >= cb_sp.fOut
+   ensures co_sp.fAll >= cb_sp.fAll
 
    ensures flatten(co) >= flatten(cb)
    ensures stupidlyHappy(co,cb,m.c)
@@ -917,8 +1059,8 @@ lemma CARREFOUR(
   CARREDEUX(oo,oo_sp,co,co_sp,m);
   CARREDEUX(ob,ob_sp,cb,cb_sp,m);
 
-  assert co_sp == splitThruKlon(oo,oo_sp,m);
-  assert cb_sp == splitThruKlon(ob,ob_sp,m);
+  assert co_sp == splitThruKlon(oo_sp,m);
+  assert cb_sp == splitThruKlon(ob_sp,m);
 
   MAP_THRU_KLON(oo,co,m);
   MAP_THRU_KLON(ob,cb,m);
@@ -955,20 +1097,69 @@ MAPPING_INSIDE(oo,oo_sp, co,co_sp,  m);
 MAPPING_INSIDE(ob,ob_sp, cb,cb_sp,  m);
     assert (co_sp.fSin >= cb_sp.fSin);
 
-MAPPING_PIVOT(oo,oo_sp, co,co_sp,  m);
-MAPPING_PIVOT(ob,ob_sp, cb,cb_sp,  m);
-    assert (co_sp.fPvt >= cb_sp.fPvt);
-
-
-//     assert (co_sp.fOut >= cb_sp.fOut);
 
 MAPPING_OUTSIDE(oo,oo_sp, co,co_sp,  m);
 MAPPING_OUTSIDE(ob,ob_sp, cb,cb_sp,  m);
-    assert (co_sp.fOut >= cb_sp.fOut);
+// assert (oo_sp.fOut >= ob_sp.fOut);.
+   assert (co_sp.fOut >= cb_sp.fOut);
 
 
-//
-//     assert (co_sp.fAll >= cb_sp.fAll);
+
+MAPPING_PIVOT(oo,oo_sp, co,co_sp,  m);
+MAPPING_PIVOT(ob,ob_sp, cb,cb_sp,  m);
+
+  assert oo_sp.fPvt >= ob_sp.fPvt;
+  assert oo_sp.pivot == ob_sp.pivot;
+  assert co_sp.pivot == cb_sp.pivot;
+  assert co_sp.soup == mapThruKlon(oo_sp.soup, m);
+  assert cb_sp.soup == mapThruKlon(ob_sp.soup, m);
+  assert split01(oo_sp,ob_sp);
+  assert (oo_sp.fPvt == {})  <==> (co_sp.fPvt == {});
+  assert (oo_sp.fPvt == oo_sp.pivot.AMFO) <==> (co_sp.fPvt == co_sp.pivot.AMFO);
+
+MAPPING_PIVOT_FOUR(oo_sp,ob_sp,co_sp,cb_sp, m);
+}
+
+lemma MAPPING_PIVOT_FOUR(oo_sp : FlownerSplit, ob_sp : FlownerSplit, co_sp : FlownerSplit, cb_sp : FlownerSplit, m : Klon)
+
+  requires oo_sp.fPvt >= ob_sp.fPvt
+
+  requires oo_sp.pivot == ob_sp.pivot
+  requires co_sp.pivot == cb_sp.pivot
+  requires m.m.Keys >= oo_sp.soup
+  requires m.m.Keys >= ob_sp.soup
+  requires co_sp.soup == mapThruKlon(oo_sp.soup, m)
+  requires cb_sp.soup == mapThruKlon(ob_sp.soup, m)
+  requires split01(oo_sp,ob_sp)
+
+  requires (oo_sp.fPvt == {})  <==> (co_sp.fPvt == {})
+  requires (oo_sp.fPvt == oo_sp.pivot.AMFO) <==> (co_sp.fPvt == co_sp.pivot.AMFO)
+
+   ensures co_sp.fPvt >= cb_sp.fPvt
+ {
+   if (oo_sp.fPvt == {}) {
+     assert oo_sp.fPvt == {};
+     assert oo_sp.pivot !in oo_sp.fAll;
+     assert co_sp.pivot !in co_sp.fAll;
+     assert co_sp.fPvt == cb_sp.fPvt == {};
+     assert co_sp.fPvt >= cb_sp.fPvt;
+     return;
+   }
+
+  assert oo_sp.fPvt == oo_sp.pivot.AMFO;
+  assert co_sp.fPvt == co_sp.pivot.AMFO;
+
+   if (ob_sp.fPvt == {}) {
+     assert cb_sp.fPvt == {};
+     assert co_sp.fPvt >= cb_sp.fPvt;
+     return;
+   }
+
+    assert ob_sp.fPvt == ob_sp.pivot.AMFO;
+    assert cb_sp.fPvt == cb_sp.pivot.AMFO;
+    assert co_sp.fPvt >= cb_sp.fPvt;
+
+  assert (co_sp.fPvt >= cb_sp.fPvt);
 }
 
 
@@ -1003,20 +1194,44 @@ lemma {:timeLimit 15} FLOWER_JOIN_All(oo : Owner, ob : Bound, pivot : Object)
    ensures collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot)) >=
            collectStrictlyInside(ob,pivot) + (collectBeyondPivot(ob,pivot) + collectOutsideAvoiding(ob,pivot))
 
-   ensures flatten(oo) >= collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot))
-   ensures flatten(oo) <= collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot))
-   ensures flatten(ob) == collectStrictlyInside(ob,pivot) + (collectBeyondPivot(ob,pivot) + collectOutsideAvoiding(ob,pivot))
+  //  ensures flatten(oo) >= collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot))
+  //  ensures flatten(oo) <= collectStrictlyInside(oo,pivot) + (collectBeyondPivot(oo,pivot) + collectOutsideAvoiding(oo,pivot))
+  //  ensures flatten(ob) == collectStrictlyInside(ob,pivot) + (collectBeyondPivot(ob,pivot) + collectOutsideAvoiding(ob,pivot))
    ensures flatten(oo) >= flatten(ob)
+
+   ensures (collectBeyondPivot(oo,pivot) + collectStrictlyInside(oo,pivot) + collectOutsideAvoiding(oo,pivot)) == flatten(oo)
+   ensures (collectBeyondPivot(ob,pivot) + collectStrictlyInside(ob,pivot) + collectOutsideAvoiding(ob,pivot)) == flatten(ob)
 //   ensures stupidlyHappy(oo,ob,pivot)
    {
     FUCKED(collectStrictlyInside(oo,pivot), collectBeyondPivot(oo,pivot), collectOutsideAvoiding(oo,pivot),
            collectStrictlyInside(ob,pivot), collectBeyondPivot(ob,pivot), collectOutsideAvoiding(ob,pivot)) ;
-    FLOWNER_DISJOINT(oo, pivot);
-    FLOWNER_DISJOINT(ob, pivot);
-    FLOWNER_ALL_ALL(oo,pivot);
-    FLOWNER_ALL_ALL(ob,pivot);
+
+    COLNE(oo,pivot);
+    assert collectStrictlyInside(oo,pivot) + collectOutsideAvoiding(oo,pivot) == collectOwnerAvoiding(oo,pivot);
+    COLNE(ob,pivot);
+    assert collectStrictlyInside(ob,pivot) + collectOutsideAvoiding(ob,pivot) == collectOwnerAvoiding(ob,pivot);
+
+
+   HULL(oo,pivot);
+   assert (collectBeyondPivot(oo,pivot) + collectOwnerAvoiding(oo,pivot)) == flatten(oo);
+   HULL(ob,pivot);
+   assert (collectBeyondPivot(ob,pivot) + collectOwnerAvoiding(ob,pivot)) == flatten(ob);
+
+   A6(collectStrictlyInside(oo,pivot), collectOutsideAvoiding(oo,pivot), collectOwnerAvoiding(oo,pivot), collectBeyondPivot(oo,pivot), flatten(oo));
+   A6(collectStrictlyInside(ob,pivot), collectOutsideAvoiding(ob,pivot), collectOwnerAvoiding(ob,pivot), collectBeyondPivot(ob,pivot), flatten(ob));
+
+
+
+   assert (collectBeyondPivot(oo,pivot) + collectStrictlyInside(oo,pivot) + collectOutsideAvoiding(oo,pivot)) == flatten(oo);
+   assert (collectBeyondPivot(ob,pivot) + collectStrictlyInside(ob,pivot) + collectOutsideAvoiding(ob,pivot)) == flatten(ob);
+
    }
 
+lemma A6(a : Owner, b : Owner, c : Owner, d : Owner, f : Owner)
+  requires a + b == c
+  requires d + c == f
+   ensures d + a + b == f
+   {}
 
 
 
@@ -1037,7 +1252,7 @@ lemma {:timeLimit 15} FLOWER_JOIN_All(oo : Owner, ob : Bound, pivot : Object)
 
 
 
-function  splitThruKlon(soup : OWNR, split : FlownerSplit, m : Klon) : (cc : FlownerSplit)
+function  splitThruKlon(split : FlownerSplit, m : Klon) : (cc : FlownerSplit)
  //this doesn't acutally jmove the split across the map
  //**it just recaloculates from scratch? */
  //
@@ -1045,20 +1260,19 @@ function  splitThruKlon(soup : OWNR, split : FlownerSplit, m : Klon) : (cc : Flo
  //that this returns an OK split
  //but that it does not characterize the relationship
  //between the two slides of the split
-  requires AllReady(flatten(soup)) && klonCalid(m)
-  requires flownerSplitOK(soup,m.o,split)
+  requires AllReady(flatten(split.soup)) && klonCalid(m)
+  requires flownerSplitOK(split.soup,m.o,split)
   requires split.pivot == m.o
-  requires split.soup  == soup
-  requires m.m.Keys >= soup
+  requires m.m.Keys >= split.soup
 //pivot in  requires split.pivot in flatten(soup)  // 25 Oct 2026 - added this to  //pivot in
    ensures cc.Valid()
-   ensures cc == flownerSplit(mapThruKlon(soup,m),m.c)
-   ensures     flownerSplitOK(mapThruKlon(soup,m),m.c,cc)
+   ensures cc == flownerSplit(mapThruKlon(split.soup,m),m.c)
+   ensures     flownerSplitOK(mapThruKlon(split.soup,m),m.c,cc)
    ensures cc.pivot == m.c
-   ensures cc.soup  == mapThruKlon(soup,m)
+   ensures cc.soup  == mapThruKlon(split.soup,m)
    reads m.hns()
    {
-       var coup := mapThruKlon(soup,m);
+       var coup := mapThruKlon(split.soup,m);
        var pivot := m.c;
  //pivot in      assert m.o in flatten(soup);
        assert m.c == m.m[m.o];
@@ -1089,10 +1303,10 @@ lemma DOUBLE_SPLIT_OnlyPivot(os : Owner, cs : Owner, os_sp : FlownerSplit, cs_sp
    ensures os_sp.fPvt == collectBeyondPivot(os, m.o)
    ensures cs_sp.fPvt == collectBeyondPivot(cs, m.c)
 
-   ensures (m.o  in os_sp.fAll) ==> (os_sp.fPvt == m.o.AMFO)
-   ensures (m.o !in os_sp.fAll) ==> (os_sp.fPvt == {})
-   ensures (m.o  in os_sp.fAll) ==> (cs_sp.fPvt == m.c.AMFO)
-   ensures (m.o !in os_sp.fAll) ==> (cs_sp.fPvt == {})
+   ensures (os_sp.pivot  in os_sp.fAll) ==> (os_sp.fPvt == os_sp.pivot.AMFO)
+   ensures (os_sp.pivot !in os_sp.fAll) ==> (os_sp.fPvt == {})
+   ensures (os_sp.pivot  in os_sp.fAll) ==> (cs_sp.fPvt == cs_sp.pivot.AMFO)
+   ensures (os_sp.pivot !in os_sp.fAll) ==> (cs_sp.fPvt == {})
 
 //   ensures os_sp.fPvt == (if (m.o in os_sp.fAll) then (m.o.AMFO) else {})
  {

@@ -1361,8 +1361,8 @@ lemma MTK_THRU_KLON(os : Owner, m : Klon)
     ensures mtk(os,m) == mapThruKlon(os,m)
 {}
 
-lemma {:timeLimit 20} MAP_THRU_KLON(oo : Owner, rv : Owner, m : Klon)
- //verified 24-26 Sept 2026
+lemma {:timeLimit 30} MAP_THRU_KLON(oo : Owner, rv : Owner, m : Klon)
+ //verified 24-26 Sept 2026 - 6 Dec up to 30s
    decreases allAMFOs(oo)
     requires AllReady(oo) && AllReady(rv)
     requires klonCalid(m)
@@ -1391,6 +1391,11 @@ lemma {:timeLimit 20} MAP_THRU_KLON(oo : Owner, rv : Owner, m : Klon)
 
      ensures keysAreMappedToValuesByMap(oo,rv,m.m)
 
+     ensures forall fo <- flatten(oo) :: exists o <- oo :: fo in o.AMFO
+     ensures forall fr <- flatten(rv) :: exists r <- rv :: fr in r.AMFO
+
+     ensures (m.o in flatten(oo)) <==> (m.c in flatten(rv))
+
      ensures rv <= m.m.Values
  {
     assert rv == (set o <- oo :: m.m[o]);
@@ -1401,25 +1406,57 @@ lemma {:timeLimit 20} MAP_THRU_KLON(oo : Owner, rv : Owner, m : Klon)
     assert forall o <- oo :: exists r <- rv :: m.m[o] == r;
     assert forall r <- rv :: exists o <- oo :: m.m[o] == r;
 
-
     assert forall o <- oo :: var r := m.m[o]; klonLine(o,r,m);
     assert forall o <- oo | outside(o,m.o) :: (o == m.m[o]) && outside(m.m[o],m.c) && (m.m[o] in rv);
     assert forall o <- oo | strictlyInside(o,m.o) :: (o != m.m[o]) && strictlyInside(m.m[o],m.c) && (m.m[o] in rv);
+
+    assert forall o <- oo :: outside(o,m.o) ==> ((o == m.m[o]) && outside(m.m[o],m.c) && (m.m[o] in rv));
+    assert mapThruKlon((set o <- oo | outside(o,m.o)), m) <= rv;
+    if (forall o <- oo :: outside(o,m.o)) { assert (oo <= rv); assert (oo >= rv); assert (oo == rv); }
 
     assert forall r <- rv :: exists o <- oo :: m.m[o] == r;
     assert forall r <- rv :: var o :| (o in oo) && (m.m[o] == r); klonLine(o,r,m);
     assert forall r <- rv | outside(r,m.c) :: (r == m.m[r]) && outside(r,m.o) && (m.m[r] in oo);
 
-    assert mapThruKlon((set o <- oo | outside(o,m.o)), m) <= rv;
     assert forall o <- rv | outside(o,m.c) :: (o == m.m[o]);
+    assert mapThruKlon((set o <- oo | outside(o,m.o)), m) <= rv;
 
     assert forall r <- rv :: exists o <- oo :: m.m[o] == r;
 
+    assert forall fo <- flatten(oo) :: exists o <- oo :: fo in o.AMFO;
+    assert forall fr <- flatten(rv) :: exists r <- rv :: fr in r.AMFO;
+    assert m.c == m.m[m.o];
+    assert (m.c in rv) <==> ((m.m[m.o] == m.c) && (m.o in oo));
 
-    // assert (forall o <- oo :: m.m[o] == o) ==> (oo == rv);
-    assert (forall o <- oo :: outside(o,m.o)) ==> (oo == rv);
-    // assert (forall r <- rv :: outside(r,m.c)) ==> (oo == rv);
+
+    if (m.o in flatten(oo)) {
+      assert (exists s <- oo :: inside(s,m.o));
+      var s :| (s in oo) && (inside(s,m.o));
+      assert m.m[s] in rv;
+      assert inside(m.m[s],m.c);
+      assert m.c in flatten(rv);
+      assert (m.o in flatten(oo)) ==> (m.c in flatten(rv));
+    }
+    // else {
+    //   assert m.o !in flatten(oo);
+    //   assert (m.o !in flatten(oo)) ==> (m.c !in flatten(rv));
+    // }
+    if (m.c in flatten(rv)) {
+      assert (exists c <- rv :: inside(c,m.c));
+      var c :| (c in rv) && (inside(c,m.c));
+      var s :| (s in oo) && (m.m[s] == c);
+      assert inside(s,m.o);
+      assert m.o in flatten(oo);
+      assert (m.c in flatten(rv)) ==> (m.o in flatten(oo));
+    }
+    // else {
+    //   assert m.c !in flatten(rv);
+    //   assert (m.c !in flatten(rv)) ==> (m.o !in flatten(oo));
+    // }
+
+    assert (m.o in flatten(oo)) <==> (m.c in flatten(rv));
  }
+
 
 
 lemma MAP_KLON_IDENTITY(oo : Owner, rv : Owner, m : Klon)

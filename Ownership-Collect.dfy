@@ -3,6 +3,8 @@ include "Bound.dfy"
 include "Ownership-Flatten.dfy"
 include "Set-Lemmata.dfy"
 
+// trolly lawns
+
 // 1. FlownerSpliut
 // 2. Tertiary predicates ownerXX(o, pivot, owner)...
 // 3. flowner functions, from a soup, via tertiary ownerXX predicates
@@ -36,6 +38,7 @@ datatype preFlownerSplit = preFlownerSplit(
     predicate Valid()
       {
       assume AllReady(flatten(soup));
+      assume AllReady(soup);
       assume pivot.Ready();
     //  && AllReady(flatten(soup))   //should do b  etter than that…
     //  && pivot.Ready() //…ditto
@@ -51,17 +54,23 @@ datatype preFlownerSplit = preFlownerSplit(
 
     lemma ExtraValid()
      requires Valid()
+      ensures AllReady(soup)
       ensures fAll == fSin + fOut + fPvt
+      ensures fSin + fOut == collectOwnerAvoiding(soup,pivot)
+      ensures fAll == fPvt + collectOwnerAvoiding(soup,pivot)
     {
       assume AllReady(flatten(soup));
+      assume AllReady(soup);
       assume pivot.Ready();
       HALIFAX(soup,pivot);
+      HULL(soup,pivot);
+      COLNE(soup,pivot);
     }
   }
 
 function {:timeLimit 20} flownerSplit(os : Owner,pivot : Object) : (rv : FlownerSplit)
   requires AllReady(flatten(os)) && pivot.Ready() ///PIVOTIN && (pivot in flatten(os))
-  //  ensures flownerSplitOK(os, pivot, rv)
+   ensures flownerSplitOK(os, pivot, rv)
  {
   assert AllReady(flatten(os)) && pivot.Ready();
   assert AllReady(os);
@@ -462,6 +471,22 @@ assert collectOwnerAvoiding(soup,pivot) >= collectOutsideAvoiding(soup,pivot);
 assert forall r <- collectOutsideAvoiding(soup,pivot) :: outside(r,pivot);
 }
 
+
+lemma AVOIDING_SPLIT(sp0 : FlownerSplit, sp1 : FlownerSplit)
+ requires sp0.pivot == sp1.pivot
+ requires forall o <- sp0.soup :: o.Ready()
+ requires AllReady(sp0.fAll)
+ requires AllReady(sp1.fAll)
+ requires sp0.pivot.Ready()
+ requires sp1.pivot.Ready()
+ requires split01(sp0,sp1)
+ requires sp0.fAll >= sp1.fAll
+  ensures sp0.fPvt >= sp1.fPvt
+  ensures collectOwnerAvoiding(sp0.soup,sp0.pivot) >= collectOwnerAvoiding(sp1.soup,sp1.pivot)
+{ assert sp0.Valid();  assert sp1.Valid(); sp0.ExtraValid(); sp1.ExtraValid();
+  RAINHILL(sp0,sp1);
+ }
+
 ///////// //////////// ///////// //////////// ///////// //////////// ///////// ////////////
 
 lemma {:verify false} XXXFROM_NO_PIVOT(soup0 : Owner, soup1 : Owner, pivot : Object)
@@ -528,13 +553,13 @@ lemma {:verify false} XXXFROM_SOUP0_PIVOT(soup0 : Owner, soup1 : Owner, pivot : 
 
 
 lemma SUPA_TROLL(soup0 : Owner, soup1 : Owner, pivot : Object)
+ //compares ARCADIA
    decreases allAMFOs(soup1), 2
    requires forall o <- soup0 :: o.Ready()
    requires forall o <- soup1 :: o.Ready()
    requires flatten(soup0) >= flatten(soup1)
 
 //   requires pivot in flatten(soup0)
-   requires trollsBetterMindTheirOwnfFuckingBusiness(soup0,soup1,pivot)
     ensures collectOutsideAvoidingFrom(soup0,soup1,pivot) >= collectOutsideAvoidingFrom(soup1,soup1,pivot)
 {
   // assert forall x <- flatten(soup1) ::
@@ -2230,11 +2255,11 @@ lemma flownerAll_SONOMONIC(xo : Owner, xo_sp : FlownerSplit, xb : Owner, xb_sp :
   requires flownerSplitOK(xb,pivot,xb_sp)
   requires true  //wjztaever upi wanmt tp wrote  <== obviously too tired to continue
 
-  requires (xb_sp.fSin >= xb_sp.fSin)
-  requires (xb_sp.fOut >= xb_sp.fOut)
-  requires (xb_sp.fPvt >= xb_sp.fPvt)
+  requires (xo_sp.fSin >= xb_sp.fSin)
+  requires (xo_sp.fOut >= xb_sp.fOut)
+  requires (xo_sp.fPvt >= xb_sp.fPvt)
 
-   ensures (xb_sp.fAll >= xb_sp.fAll)
+   ensures (xo_sp.fAll >= xb_sp.fAll)
 //   ensures stupidlyHappy(xo, xb, pivot)
 {
   UNPACK_flownerSplitOK(xo,pivot,xo_sp);
@@ -2438,6 +2463,9 @@ lemma LEMMA_collectBeyondPivot1(soup : OWNR, pivot : Object, rv : Owner)
    ensures (forall s <- soup :: outside(s,pivot)) ==> (rv == {})
    ensures (exists s <- soup ::  inside(s,pivot)) ==> (rv >  {})
    ensures (exists s <- soup ::  inside(s,pivot)) ==> (rv == pivot.AMFO)
+   ensures (rv == {}) || (rv == pivot.AMFO)
+   ensures (pivot  in flatten(soup)) <==> (rv == pivot.AMFO)
+   ensures (pivot !in flatten(soup)) <==> (rv == {})
 {}
 
 
@@ -2510,7 +2538,7 @@ decreases allAMFOs(soup), 1000
   //  ensures collectOwnerAvoiding(soup,pivot) <= flatten(soup)
   //  ensures collectStrictlyInside(soup,pivot) <= flatten(soup)
 
-     ensures (collectBeyondPivot(soup,pivot) + collectOwnerAvoiding(soup,pivot)) == flatten(soup)
+ ///    ensures (collectBeyondPivot(soup,pivot) + collectOwnerAvoiding(soup,pivot)) == flatten(soup)
 {
     forall seed <- soup ensures ((collectBeyondPivot({seed},pivot) + collectObjectOwnerAvoiding(seed,pivot)) == seed.AMFO)
      {
@@ -2864,8 +2892,9 @@ lemma {:timeLimit 6} ONLY_PIVOT(soup : OWNR, pivot : Object, rv : Owner)
            || (flattenOnlyPivot(soup,pivot) == rv)
            || (collectBeyondPivot(soup,pivot) == rv)
 
-   ensures ((pivot  in flownerAll(soup)) ==> (rv == pivot.AMFO))
-   ensures ((pivot  in flatten(soup))  ==> (rv == pivot.AMFO))
+   ensures ((pivot  in flownerAll(soup))                ==> (rv == pivot.AMFO))
+   ensures ((pivot  in flatten(soup))                   ==> (rv == pivot.AMFO))
+   ensures ((pivot  in collectBeyondPivot(soup,pivot))  ==> (rv == pivot.AMFO))
 
    ensures ((pivot !in flownerAll(soup)) && (pivot !in flatten(soup)))  ==> (rv == {})
 
@@ -3264,6 +3293,20 @@ lemma SLUTTY(soup : Owner, pivot : Object, rv : Owner, other : Object, m : Klon)
 }
 
 
+predicate owner_split01(oo : Owner, ob : Bound, m : Klon)
+ //split01 but on onwners....
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires klonCalid(m)
+  requires m.m.Keys >= oo
+  requires m.m.Keys >= ob
+     reads m.hns()
+   {
+    var s0 := flownerSplit(oo, m.o);
+    var s1 := flownerSplit(ob, m.o);
+    split01(s0,s1)
+   }
+
 predicate split01(s0 : FlownerSplit, s1 : FlownerSplit) : (rv : bool)
    {
       && (s0.Valid())
@@ -3273,10 +3316,12 @@ predicate split01(s0 : FlownerSplit, s1 : FlownerSplit) : (rv : bool)
    }
 
  lemma SPLIT01MONOTONIC(s0 : FlownerSplit, s1 : FlownerSplit)
+//does a lot of work, this one
    requires split01(s0,s1)
+   requires trollsBetterMindTheirOwnfFuckingBusiness(s0.soup,s1.soup,s0.pivot)
     ensures (s0.fAll >= s1.fAll)
     ensures (s0.fSin >= s1.fSin)
-//  ensures (s0.fOut >= s1.fOut)
+    ensures (s0.fOut >= s1.fOut)
     ensures (s0.fPvt >= s1.fPvt)
    {
    assume AllReady(s0.fAll);
@@ -3284,9 +3329,68 @@ predicate split01(s0 : FlownerSplit, s1 : FlownerSplit) : (rv : bool)
    assume s0.pivot.Ready();
    assume s1.pivot.Ready();
     RAINHILL(s0,s1);
+    BLACKBROOK(s0,s1);
     }
 
+
+
+ lemma SPLIT02MONOTONIC(s0 : FlownerSplit, s1 : FlownerSplit)
+   requires split01(s0,s1)
+    ensures (s0.fAll >= s1.fAll);
+    ensures (s0.fOut + s0.fPvt) >= (s1.fOut + s1.fPvt)
+    ensures (s0.fSin >= s1.fSin)
+   {
+   assume AllReady(s0.fAll);
+   assume AllReady(s1.fAll);
+   assume s0.pivot.Ready();
+   assume s1.pivot.Ready();
+
+   assert s0.Valid();
+   assert s1.Valid();
+   s0.ExtraValid();
+   s1.ExtraValid();
+
+   assert (s0.fAll == s0.fSin + s0.fOut + s0.fPvt);
+   assert (s1.fAll == s1.fSin + s1.fOut + s1.fPvt);
+   assert s0.fSin !! (s0.fOut + s0.fPvt);
+   assert s1.fSin !! (s1.fOut + s1.fPvt);
+   assert (s0.fOut + s0.fPvt) >= (s1.fOut + s1.fPvt);
+   assert (s0.fSin >= s1.fSin);
+
+
+    }
+
+
+ lemma JOIN02TONOMONIC(s0 : FlownerSplit, s1 : FlownerSplit)
+  requires s0.Valid()
+  requires s1.Valid()
+  requires s0.pivot == s1.pivot
+  requires (s0.fPvt >= s1.fPvt)
+  requires ((s0.fSin+s0.fOut) >= (s1.fSin+s1.fOut))
+   ensures (s0.fAll >= s1.fAll)
+   ensures split01(s0,s1)
+{
+   assume AllReady(s0.fAll);
+   assume AllReady(s1.fAll);
+   assume s0.pivot.Ready();
+   assume s1.pivot.Ready();
+
+   s0.ExtraValid();
+   s1.ExtraValid();
+
+  //  assert (s0.fSin+s0.fOut) >= (s1.fSin+s1.fOut);
+  //  assert (s0.fPvt >= s1.fPvt);
+  //  assert (s0.fAll == s0.fSin + s0.fOut + s0.fPvt);
+  //  assert (s1.fAll == s1.fSin + s1.fOut + s1.fPvt);
+  //  assert (s0.fAll >= s1.fAll);
+
+}
+
 lemma YBOUNDEN(s0 : FlownerSplit, s1 : FlownerSplit)
+// given split01 (s0.fAll >= s1.fAll)
+//  get he fSin/fOut/fPvt >= fSin/fOut/fPvt
+//ensures the...
+///compare SPLIT01MONOTONIC!!!! just above!!!!
    requires AllReady(s0.fAll)
    requires AllReady(s1.fAll)
    requires s0.pivot.Ready()
@@ -3804,6 +3908,8 @@ lemma FUKU(sub : Object, part : Object, whole : Object, troll : Object)
 //
 
 lemma ARCADIA(soup0 : Owner, soup1 : Owner, pivot : Object)
+  //note the "from" version?  trolly  lawns
+  ///not very carefully arguments soup0,soup1 --> soup1,soup1...
    requires forall o <- flatten(soup0) :: o.Ready()
    requires forall o <- flatten(soup1) :: o.Ready()
    requires pivot.Ready()
@@ -3812,7 +3918,7 @@ lemma ARCADIA(soup0 : Owner, soup1 : Owner, pivot : Object)
 
 ///  requires trollsBetterMindTheirOwnfFuckingBusiness(soup0,soup1,pivot)
 
-   ensures collectOutsideAvoidingFrom(soup0,soup1,pivot) >= collectOutsideAvoidingFrom(soup0,soup1,pivot)
+   ensures collectOutsideAvoidingFrom(soup0,soup1,pivot) >= collectOutsideAvoidingFrom(soup1,soup1,pivot)
 
 {}
 
@@ -4009,6 +4115,11 @@ lemma ARCADIA(soup0 : Owner, soup1 : Owner, pivot : Object)
 // }
 
 
+//KJX Mon07Dec - TROLL TROLL TROLL trolly trolly trolly
+//  should this say ???? dunno what they are.
+//   rather than forall seed <- soup1, shoudl it be forall seed1 <- soup1 | soup1 not in troll...???
+// lawns lawns lawns
+
 predicate  requires_unhacked_trollsBetterMindTheirOwnfFuckingBusiness(soup0 : Owner, soup1 : Owner, troll : Object)
   requires troll.Ready()
   requires forall o <- flatten(soup0) :: o.Ready()
@@ -4027,6 +4138,56 @@ predicate trollsBetterMindTheirOwnfFuckingBusiness(soup0 : Owner, soup1 : Owner,
    assume flatten(soup0) >= flatten(soup1);
  forall seed1 <- soup1 :: exists seed0 <- soup0 :: fromPartToWholeWithoutTheTroll(seed0,seed1,troll)
 }
+
+lemma TROLLS_OWNERBOUNDS(soup0 : Owner, soup1 : Owner, troll : Object)
+  //I think this just show shs approachj just can't work
+requires troll !in soup0 // overkill.   just cant work up from here...
+requires flatten(soup1) > troll.AMFO
+   requires forall o <- flatten(soup0) :: o.Ready()
+   requires forall o <- flatten(soup1) :: o.Ready()
+   requires flatten(soup0) >= flatten(soup1)
+   requires soup0 >= soup1  //i.e the owner explicitly names all the bounds...
+    ensures trollsBetterMindTheirOwnfFuckingBusiness(soup0,soup1,troll)
+   {
+    assert forall seed1 <- soup1 :: exists seed0 <- soup0 :: fromPartToWholeWithoutTheTroll(seed0,seed1,troll);
+    assert forall seed1 <- soup1 :: exists seed0 <- soup0 ::
+                var part  := seed0;
+                var whole := seed1;
+                  && (part != troll)
+                  && (|| (part == whole)
+                      || (exists x <- part.owner :: fromPartToWholeWithoutTheTroll(x, whole, troll)));
+   }
+
+
+  //
+// lemma TROLLS_OWNERBOUNDS(soup0 : Owner, soup1 : Owner, troll : Object)
+//   requires flatten(soup0) >= flatten(soup1)
+//   requires trollsBetterMindTheirOwnfFuckingBusiness(soup0,soup1,troll)
+//    ensures forall o <- soup0 :: trollsBetterMindTheirOwnfFuckingBusiness(o.ownerBound(),soup1,troll)
+// {
+//    assume forall o <- flatten(soup0) :: o.Ready();
+//    assume forall o <- flatten(soup1) :: o.Ready();
+//
+// assert
+//  forall seed1 <- soup1 :: exists seed0 <- soup0 :: fromPartToWholeWithoutTheTroll(seed0,seed1,troll);
+//
+//  forall seed1 <- soup1 ensures(exists seed0 <- soup0 :: fromPartToWholeWithoutTheTroll(seed0,seed1,troll))
+//    {
+//     assert exists seed0 <- soup0 :: fromPartToWholeWithoutTheTroll(seed0,seed1,troll);
+//
+//     forall o <- soup0 ensures (trollsBetterMindTheirOwnfFuckingBusiness(o.ownerBound(),soup1,troll))
+//      {
+//       assert o.Ready();
+//       assert forall oo <- o.ownerBound() :: oo.Ready();
+//       assert
+//         && (o != troll)
+//         && (|| (o == seed1)
+//             || (exists x <- o.owner :: fromPartToWholeWithoutTheTroll(x, seed1, troll)));
+//      }
+//
+// // forall seed1 <- soup1 :: exists seed0 <- soup0 :: fromPartToWholeWithoutTheTroll(seed0,seed1,troll)
+// }
+// }
 
 lemma HXBDXN_BRXDGE(soup0 : Owner, soup1 : Owner, pivot : Object)
    requires forall o <- flatten(soup0) :: o.Ready()
@@ -5191,7 +5352,7 @@ lemma SetPlus5<T>(a : set<T>, b: set<T>, c : set<T>, d : set<T>, e : set<T>)
 
 
 lemma MULDOON887(soup : Owner, m : Klon)
- //recursive version of getting from forall o x(o) == x'(o)
+ //iterative version of getting from forall o x(o) == x'(o)
  //to set o x(o) == set o x'(o)
 //decreases soup  (betterx` for recursion)
   decreases soup
@@ -5227,7 +5388,7 @@ lemma MULDOON887(soup : Owner, m : Klon)
 
 
 lemma MULDOON987<T>(soup : set<T>, m : map<T,T>, left_pivot : T, rite_pivot : T, closure : (T,T) -> set<T>)
- //recursive version of getting from forall o x(o) == x'(o)
+ //iterative  version of getting from forall o x(o) == x'(o)
  //to set o x(o) == set o x'(o)
 //decreases soup  (betterx` for recursion)
   decreases soup
