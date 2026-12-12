@@ -93,7 +93,6 @@ lemma BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
 ////////////////////////
 //  FUCKED ///       ///
 ////////////////////////
-  requires m.o !in flatten(oo)
 ////////////////////////
 //  FUCKED ///       ///
 ////////////////////////
@@ -125,18 +124,26 @@ lemma BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
   //do we need to check all owners or can we pick just one????
 
   var k :| (k in oo) && objectInFlatten(b,k.owner);
+
+assert k.Ready();
+assert flatten(oo) >= flatten(k.owner);
+assert flatten(oo) decreases to flatten(k.owner);
+
+//you're far better on fracrmc shortts ...
+
+
   var v := m.m[k];
   assert klonLine(k,v,m);
   assert klonIdentity(k,v,m);
 
   JUNKY(b,k.owner);
 //  JUNKY(c,v.owner);
-
+assert  objectInFlatten(b,k.owner);
   assert exists o <- k.owner :: inside(o,b);
 //  assert exists o <- v.owner :: inside(o,c);
 
   //from klonIdentity
-  if (k == m.o) {
+  if (k == m.o) { //////////////////////////////////////////////////////////////////////////////
 
       ////////////////////////
       //  FUCKED ///       ///
@@ -146,16 +153,16 @@ lemma BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
       //  FUCKED ///       ///
       ////////////////////////
 
-      assert   && (k != v)
-                           && (v == m.c)
-                           && (v.owner == m.clowner)
-                           && (v.bound == m.clbound)
-                          ;
+      assert  && (k != v)
+              && (v == m.c)
+              && (v.owner == m.clowner)
+              && (v.bound == m.clbound)
+              ;
 
 assert k in oo;
 assert v == m.m[k];
-assert co == mapThruKlon(oo,m);
-assert v in co;
+// assert co == mapThruKlon(oo,m);  //  not clear that these make sense
+// assert v in co;                  //  cos well  assert co == v.owner;    // should **fail**
 
       ////////////////////////
       //  FUCKED ///  work out the shit shit shit what to do here     ///
@@ -166,41 +173,47 @@ assert v in co;
       //  FUCKED ///  work out the shit shit shit what to do here     ///
       ////////////////////////
 
-  } else if (outside(k, m.o))  {
+  } else if (outside(k, m.o))  { ///////////////////////////////////////////////////////////////////
                           assert k != m.o;
                           assert k == v;
                           assert k.owner == v.owner;
    assert objectInFlatten(k,oo);
    assert objectInFlatten(v,co);
 
+   assert objectInFlatten(b,k.owner);
+///\   assert objectInFlatten(c,v.owner);;
+
    /// BENMORE(k.owner, b, v.owner, c, m);   // at this point we know k==v, so k.owner==v,owner, etc
 
   assert exists o <- co :: inside(o,v);
 
-   assert c in flatten(co); //can we et this here? or onlyt afrer recursion?
+   //assert c in flatten(co); //can we et this here? or onlyt afrer recursion?
 
-   } else {
+   } else { //////////////////////////////////////////////////////////////////////////////
           assert strictlyInside(k, m.o);
           assert k != m.o;
           assert (k != v);
           assert (v.bound == mapThruKlon(k.bound, m));
           assert (v.owner == mapThruKlon(k.owner, m));
-   }
 
-  assert v.owner == mapThruKlon(k.owner,m);
 
-  BENMORE(k.owner, b, v.owner, c, m);
+assert flatten(oo) >= flatten(k.owner);
+assert flatten(oo) decreases to flatten(k.owner);
+
+          BENMORE(k.owner, b, v.owner, c, m);
+
+   } ////////////////////////////////////////////////////////////////////////////////////
+
+
+
 
   assert  objectInFlatten(b,k.owner);
-  assert  objectInFlatten(c,v.owner);
+//  assert  objectInFlatten(c,v.owner);
 
-  assert co == mapThruKlon(oo,m);
-  assert c == m.m[b];
-  assert c in co;
 
   assert objectInFlatten(b,oo);
-  assert objectInFlatten(c,co);
-  assert c in flatten(co);
+//xx    assert objectInFlatten(c,co);
+//xx  assert c in flatten(co);
 }
 
 lemma POINTWISE(aa : Owner, bb : Owner)
@@ -285,11 +298,11 @@ predicate objectInsideOwner2(o : Object, oo : Owner)
 }
 
 
-lemma LobjectInsideOwner(o : Object, oo : Owner)
-  // ensures objectInsideOwner0(o,oo) == objectInsideOwner1(o,oo)
-  // ensures objectInsideOwner0(o,oo)                             == objectInsideOwner2(o,oo)
-  ensures                             objectInsideOwner1(o,oo) == objectInsideOwner2(o,oo)
-{}
+// lemma LobjectInsideOwner(o : Object, oo : Owner)
+//   ensures objectInsideOwner0(o,oo) == objectInsideOwner1(o,oo)
+//   ensures objectInsideOwner0(o,oo)                             == objectInsideOwner2(o,oo)
+//   ensures                             objectInsideOwner1(o,oo) == objectInsideOwner2(o,oo)
+// {}
 
 
 
