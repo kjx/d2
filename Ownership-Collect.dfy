@@ -2699,7 +2699,8 @@ lemma HULL(soup : OWNR, pivot : Object)
 //long and chonky version:
 //should have a much nicer (and caseless) version by just calling GOOLE
 //but hurray, didn't seem to work cos either dafny didn't like binding in set comprehensions
-//or I'm too dafy to write them correctly
+//or I'm too dafy to write them correctly ---
+//and still keep going - 10Dec2026
 decreases allAMFOs(soup), 1000
   requires AllReady(flatten(soup)) && pivot.Ready()
 
@@ -3336,7 +3337,7 @@ predicate split01(s0 : FlownerSplit, s1 : FlownerSplit) : (rv : bool)
 
  lemma SPLIT02MONOTONIC(s0 : FlownerSplit, s1 : FlownerSplit)
    requires split01(s0,s1)
-    ensures (s0.fAll >= s1.fAll);
+    ensures (s0.fAll >= s1.fAll)
     ensures (s0.fOut + s0.fPvt) >= (s1.fOut + s1.fPvt)
     ensures (s0.fSin >= s1.fSin)
    {
@@ -4975,13 +4976,14 @@ lemma SUNDERLAND(soup : Owner, pivot : Object)
 
 
 
-
+// {:verify false}
 lemma {:verify false} XXXGRIMSBY(soup : Owner, pivot : Object)
    decreases allAMFOs(soup), 2
    requires forall o <- flatten(soup) :: o.Ready()
    requires pivot.Ready()
 
     ensures collectStrictlyInside(soup,pivot) + collectOutside(soup,pivot) + collectBeyondPivot(soup,pivot) == flatten(soup)
+//    ensures collectStrictlyInside(soup,pivot) + collectOutside(soup,pivot) + collectBeyondPivot(soup,pivot) == flatten(soup)
      {
       collectOutside_RESULT2(soup,pivot);
       LEMMA_collectBeyondPivot0(soup,pivot,collectBeyondPivot(soup, pivot));
@@ -4989,10 +4991,11 @@ lemma {:verify false} XXXGRIMSBY(soup : Owner, pivot : Object)
           ensures (true)
 //          ensures collectObjectStrictlyInside(o,pivot) + collectObjectOutside(o,pivot) + sh ortcutOnlyPivot({o},pivot) == argh(o)
     {
-              assert exists s <- soup :: inside(s,o);
-              if (strictlyInside(o,pivot)) { assert o in collectStrictlyInside(soup,pivot);  }
-              if (outside(o,pivot))        { assert o in collectOutside(soup,pivot);  }
-              if (inside(pivot,o) && (exists s <- soup :: inside(s,o)))  { assert o in collectBeyondPivot(soup,pivot); }
+              assert exists s <- soup :: o in s.AMFO;
+              if (o.AMFO > pivot.AMFO) { assert strictlyInside(o,pivot); assert o in collectStrictlyInside(soup,pivot);  }
+              else if (not (o.AMFO >= pivot.AMFO))        { assert outside(o,pivot); assert o in collectOutside(soup,pivot);  }
+              // if (strictlyInside(pivot,o))  { assert o in collectBeyondPivot(soup,pivot); }
+              else { assert o == pivot;  assert o in collectBeyondPivot(soup,pivot); }
     }
 }
 

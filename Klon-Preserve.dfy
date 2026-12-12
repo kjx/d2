@@ -1211,7 +1211,6 @@ lemma {:timeLimit 15} FLOWER_JOIN_All(oo : Owner, ob : Bound, pivot : Object)
     COLNE(ob,pivot);
     assert collectStrictlyInside(ob,pivot) + collectOutsideAvoiding(ob,pivot) == collectOwnerAvoiding(ob,pivot);
 
-
    HULL(oo,pivot);
    assert (collectBeyondPivot(oo,pivot) + collectOwnerAvoiding(oo,pivot)) == flatten(oo);
    HULL(ob,pivot);
@@ -1220,11 +1219,8 @@ lemma {:timeLimit 15} FLOWER_JOIN_All(oo : Owner, ob : Bound, pivot : Object)
    A6(collectStrictlyInside(oo,pivot), collectOutsideAvoiding(oo,pivot), collectOwnerAvoiding(oo,pivot), collectBeyondPivot(oo,pivot), flatten(oo));
    A6(collectStrictlyInside(ob,pivot), collectOutsideAvoiding(ob,pivot), collectOwnerAvoiding(ob,pivot), collectBeyondPivot(ob,pivot), flatten(ob));
 
-
-
    assert (collectBeyondPivot(oo,pivot) + collectStrictlyInside(oo,pivot) + collectOutsideAvoiding(oo,pivot)) == flatten(oo);
    assert (collectBeyondPivot(ob,pivot) + collectStrictlyInside(ob,pivot) + collectOutsideAvoiding(ob,pivot)) == flatten(ob);
-
    }
 
 lemma A6(a : Owner, b : Owner, c : Owner, d : Owner, f : Owner)
