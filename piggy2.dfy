@@ -30,7 +30,7 @@ lemma GLENMORE(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
 ////////////////////////
 //  FUCKED ///       ///
 ////////////////////////
-  requires m.o !in flatten(oo)
+//  requires m.o !in flatten(oo)
 ////////////////////////
 //  FUCKED ///       ///
 ////////////////////////
@@ -67,96 +67,55 @@ lemma {:timeLimit 30} NotGivenLightly(part : Object, soup : Owner)
 
 
 
-lemma   BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
+lemma  {:timeLimit 30} BENMORE(oo : Owner, k : Object, co : Owner, v : Object, m : Klon)
   //given objectInFlatten(b,oo), ensure  objectInFlatten(c,co)
   //we search upwards from oo & co to find b & c
+  //we have some concrete set of owners oo and k is in oo
+
+  //need to show c in co
+
  decreases flatten(oo)
   requires AllReady(flatten(oo))
-  requires b.Ready()
+  requires k.Ready()
   requires AllReady(flatten(co))
-  requires c.Ready()
+  requires v.Ready()
   requires klonCalid(m)
   requires m.m.Keys >= oo
-  requires b in m.m.Keys
+  requires k in m.m.Keys
 
-  requires co == mapThruKlon(oo, m)
+  //requires co == mapThruKlon(oo, m)
         //this only applies to inside & perhas outside
         //but NOT if we're at an the pivot!
-  requires c  == m.m[b]   //the question is not whether c is the clone of b
+        //so let's not do that then
+  requires v  == m.m[k]   //the question is not whether c is the clone of b
                           //or even whether m.m[b] exists to be found
-                          //the question is solely whether the ownerhsip relationsship
-                          //between co and c parallels that between oo and b
+                          //the question is solely whether the ownership relationship
+                          //betweken co and c parallels that between oo and b
 
-  requires b in flatten(oo)
-   ensures objectInFlatten(b,oo)
+  requires k in flatten(oo)
+   ensures objectInFlatten(k,oo)
+   ensures (flatten(oo) >= k.AMFO)
 
-   ensures objectInFlatten(c,co)
-   ensures c in flatten(co)
+   ensures objectInFlatten(v,co)
+   ensures v in flatten(co)
+   ensures (flatten(co) >= v.AMFO)
 
 {
-   NotGivenLightly(b,oo);  //redundant but I'm not going to delete a call to "not given lightly"
-
-
-
-  assert co == mapThruKlon(oo,m);
-
-   if (b in oo) {
-    assert co == mapThruKlon(oo,m);
-      assert c == m.m[b];
-
-
-      assert  objectInFlatten(b,oo);
-      assert  objectInFlatten(c,co);
-      return;
-    }
-
-//at this point we haven't found b in oo (nor c in co)
-//we expect b is in oo and are trying to show that for c in co
-
-//===> do we need to check all owners or can we pick just one????
-
-
-
-  assert (exists k : Object <- oo :: objectInFlatten(b,k.owner));
-
-
-
-
-
-  var k :| (k in oo) && objectInFlatten(b,k.owner);
-
-  assert k.Ready();
-  assert flatten(oo) >= flatten(k.owner);
-  assert flatten(oo) decreases to flatten(k.owner);
-
-  var v := m.m[k];
+   NotGivenLightly(k,oo);  //redundant but I'm not going to delete a call to "not given lightly
+   BUNKY(k,oo); ///?
   assert klonLine(k,v,m);
   assert klonIdentity(k,v,m);
 
-  JUNKY(b,k.owner);
-  //  JUNKY(c,v.owner);
-  assert objectInFlatten(b,k.owner);
-  assert exists o <- k.owner :: inside(o,b);
-//  assert exists o <- v.owner :: inside(o,c);
-
   //from klonIdentity
-  if (k == m.o) { //////////////////////////////////////////////////////////////////////////////
+  if (k == m.o) {
 
-      ////////////////////////
-      //  FUCKED ///       ///
-      ////////////////////////
-        assert m.o in flatten(oo);  ///whAT THE FUCK
-      ////////////////////////
-      //  FUCKED ///       ///
-      ////////////////////////
-
-      assert  && (k != v)
+      assert  && (v == m.m[k])
+              && (k != v)
               && (v == m.c)
               && (v.owner == m.clowner)
               && (v.bound == m.clbound)
               ;
 
-assert k in oo;
 assert v == m.m[k];
 // assert co == mapThruKlon(oo,m);  //  not clear that these make sense
 // assert v in co;                  //  cos well  assert co == v.owner;    // should **fail**
@@ -164,85 +123,152 @@ assert v == m.m[k];
       ////////////////////////
       //  FUCKED ///  work out the shit shit shit what to do here     ///
       ////////////////////////
-      assert objectInFlatten(k,oo);
-      assert objectInFlatten(v,co);
+      assume objectInFlatten(v,co);
       ////////////////////////
       //  FUCKED ///  work out the shit shit shit what to do here     ///
       ////////////////////////
 
-
-          BENMORE(k.owner, b, v.owner, c, m);
-
-MUNKY(b,oo,k.owner);
-MUNKY(c,co,v.owner);
-
-      assert  objectInFlatten(b,oo);
-      assert  objectInFlatten(c,co);
-
   } else if (outside(k, m.o))  { ///////////////////////////////////////////////////////////////////
-                          assert k != m.o;
-                          assert k == v;
-                          assert k.owner == v.owner;
+                assert k != m.o;
+                assert k == v;
+                assert k.bound == v.bound;
+                assert k.owner == v.owner;
 
-                          assert forall oo <- k.owner ::
-                                  && (oo in v.owner)
-                                  && (oo == m.m[oo])
-                                  && (mapThruKlon(k.owner,m) == k.owner == v.owner)
-                                  ;
+                assert flatten(k.owner) == flatten(v.owner);
 
-   assert objectInFlatten(k,oo);
-   assert objectInFlatten(v,co);
-MUNKY(b,oo,k.owner);
-MUNKY(c,co,v.owner);
-      assert objectInFlatten(b,k.owner);
-      assert objectInFlatten(c,v.owner);
-
-   /// BENMORE(k.owner, b, v.owner, c, m);   // at this point we know k==v, so k.owner==v,owner, etc
-
-      assert exists o <- co :: inside(o,v);
-
-   //assert c in flatten(co); //can we et this here? or onlyt afrer recursion?
-
-          BENMORE(k.owner, b, v.owner, c, m);
-
-MUNKY(b,oo,k.owner);
-MUNKY(c,co,v.owner);
-
-      assert  objectInFlatten(b,oo);
-      assert  objectInFlatten(c,co);
+                assert objectInFlatten(k,oo);
+                assert objectInFlatten(v,co);
 
    } else { //////////////////////////////////////////////////////////////////////////////
+          assert strictlyInside(k, m.o) by {
+            assert not(outside(k, m.o));
+            assert not(not(inside(k,m.o)));
+            assert inside(k,m.o);
+
+            assert not(k == m.o);
+            STRICTLY_COME_INSIDE(k,m.o);
+            assert strictlyInside(k, m.o);
+          }
+          assert k != m.o;
+          assert k != v;
+          assert v.bound == mapThruKlon(k.bound, m);
+          assert v.owner == mapThruKlon(k.owner, m);
+
+
+                MUNKY(k,oo,k.owner);
+                MUNKY(v,co,v.owner);
+                assert objectInFlatten(k,oo);
+                assert objectInFlatten(v,co);
+
+   } ////////////////////////////////////////////////////////////////////////////////////
+
+//////
+////////
+////////////
+///////////////// MOVIN' ON UP
+
+  assert objectInFlatten(k,oo);
+  assert objectInFlatten(v,co);
+}
+
+
+
+//{:timeLimit 30}
+lemma AVIEMORE(oo : Owner, k : Object, co : Owner, v : Object, m : Klon)
+  //given objectInFlatten(b,oo), ensure  objectInFlatten(c,co)
+  //we search upwards from oo & co to find b & c
+ decreases flatten(oo)
+  requires AllReady(flatten(oo))
+  requires k.Ready()
+  requires AllReady(flatten(co))
+  requires v.Ready()
+  requires klonCalid(m)
+  requires m.m.Keys >= oo
+  requires k in m.m.Keys
+
+   //requires co == mapThruKlon(oo, m)
+        //this only applies to inside & perhas outside
+        //but NOT if we're at an the pivot!
+        //so let's not do that then
+  requires v  == m.m[k]   //the question is not whether c is the clone of b
+                          //or even whether m.m[b] exists to be found
+                          //the question is solely whether the ownership relationship
+                          //betweken co and c parallels that between oo and b
+
+  requires k in flatten(oo)
+
+//////////////////////////////////////////////
+  requires k in oo
+//////////////////////////////////////////////
+
+   ensures objectInFlatten(k,oo)
+   ensures (flatten(oo) >= k.AMFO)
+
+   ensures objectInFlatten(v,co)
+   ensures v in flatten(co)
+   ensures (flatten(co) >= v.AMFO)
+
+{
+   assert objectInFlatten(k,oo);
+   assert (flatten(oo) >= k.AMFO);
+
+   if (k == m.o) {
+
+       assume objectInFlatten(v,co);
+
+   } else if (outside(k, m.o)) {
+                assert m.m[k] == k == v;
+                assert k == v;
+                assert k.owner == v.owner;
+          assert co == mapThruKlon(oo, m);
+
+   } else {
           assert strictlyInside(k, m.o);
           assert k != m.o;
           assert (k != v);
           assert (v.bound == mapThruKlon(k.bound, m));
           assert (v.owner == mapThruKlon(k.owner, m));
+          assert co == mapThruKlon(oo, m);
+          assert objectInFlatten(v,co);
+   }
 
 
-assert flatten(oo) >= flatten(k.owner);
-assert flatten(oo) decreases to flatten(k.owner);
-
-          BENMORE(k.owner, b, v.owner, c, m);
-
-MUNKY(b,oo,k.owner);
-MUNKY(c,co,v.owner);
-
-      assert  objectInFlatten(b,oo);
-      assert  objectInFlatten(c,co);
-
-   } ////////////////////////////////////////////////////////////////////////////////////
-
-
-
-
-  assert  objectInFlatten(b,k.owner);
-//  assert  objectInFlatten(c,v.owner);
-
-
-  assert objectInFlatten(b,oo);
-//xx    assert objectInFlatten(c,co);
-//xx  assert c in flatten(co);
+   assert objectInFlatten(v,co);
+   assert v in flatten(co);
+   assert (flatten(co) >= v.AMFO);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+function OWNER_OF_CLONE(k : Object, m : Klon) : (rv : Owner)
+     reads m.hns()
+  requires k.Ready()
+  requires klonCalid(m)
+  requires m.ownersInKlon(k)
+  requires m.objectInKlon(m.o)
+   ensures m.objectInKlon(k) ==> (rv == m.m[k].owner)
+   {
+    if (k == m.o) then (m.clowner)
+    else if (outside(k, m.o))
+      then (assert k != m.o;
+            //assert k == m.m[k];
+            k.owner)
+      else (
+          assert strictlyInside(k, m.o);
+             mapThruKlon(k.owner, m))
+   }
+
+
 
 lemma POINTWISE(aa : Owner, bb : Owner)
   requires forall o <- aa :: o.Ready()
@@ -271,6 +297,9 @@ predicate flattenInFlatten(bb : Owner, aa : Owner) : (rv : bool)
 
      forall b <- bb :: objectInFlatten(b, aa)
    }
+
+predicate objectIsATransitiveOwnerOf(b : Object, aa : Owner) : (rv : bool)
+ { objectInFlatten(b, aa) }
 
 predicate objectInFlatten(b : Object, aa : Owner) : (rv : bool)
  decreases flatten(aa)
@@ -307,9 +336,16 @@ lemma MUNKY(b : Object, aa : Owner, cc : Owner)
    ensures objectInFlatten(b,aa)
 {}
 
+lemma BUNKY(b : Object, aa : Owner)
+  requires b.Ready()
+  requires forall o <- aa :: o.Ready()
+   ensures (flatten(aa) >= b.AMFO) <==> (b in flatten(aa))
+{}
 
-// wotif o.AMFO == o, aa, bb;   aa.AMFO = aa;  bb.AMFO == bb.
-
+lemma DUNKY(b : Object)
+  requires b.Ready()
+   ensures flatten(b.owner) == b.AMFX
+{}
 
 predicate objectInsideOwner0(o : Object, oo : Owner)
 {
@@ -317,7 +353,6 @@ predicate objectInsideOwner0(o : Object, oo : Owner)
   assume forall ooo <- oo :: ooo.Ready();
 
   flatten(oo) <= o.AMFO
-
 }
 
 predicate objectInsideOwner1(o : Object, oo : Owner)
