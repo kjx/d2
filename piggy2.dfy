@@ -67,8 +67,9 @@ lemma {:timeLimit 30} NotGivenLightly(part : Object, soup : Owner)
 
 
 
-lemma BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
-  //given objectInFlatten(b,oo), ensure  objectInFlatten(b,oo)
+lemma   BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
+  //given objectInFlatten(b,oo), ensure  objectInFlatten(c,co)
+  //we search upwards from oo & co to find b & c
  decreases flatten(oo)
   requires AllReady(flatten(oo))
   requires b.Ready()
@@ -90,23 +91,23 @@ lemma BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
    ensures objectInFlatten(c,co)
    ensures c in flatten(co)
 
-////////////////////////
-//  FUCKED ///       ///
-////////////////////////
-////////////////////////
-//  FUCKED ///       ///
-////////////////////////
-
-
 {
-   assert b in flatten(oo);
-   assert co == mapThruKlon(oo,m);
+   NotGivenLightly(b,oo);  //redundant but I'm not going to delete a call to "not given lightly"
+
+
+
+  assert co == mapThruKlon(oo,m);
 
    if (b in oo) {
-//      assert co == (set o <- oo :: m.m[o]);
-      assert co == mapThruKlon(oo,m);
+    assert co == mapThruKlon(oo,m);
       assert c == m.m[b];
-      assert c in co;
+
+
+
+
+
+
+
       assert  objectInFlatten(b,oo);
       assert  objectInFlatten(c,co);
       return;
@@ -115,30 +116,29 @@ lemma BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
 //at this point we haven't found b in oo (nor c in co)
 //we expect b is in oo and are trying to show that for c in co
 
-  NotGivenLightly(b,oo);
+//===> do we need to check all owners or can we pick just one????
+
+
 
   assert (exists k : Object <- oo :: objectInFlatten(b,k.owner));
 
 
 
-  //do we need to check all owners or can we pick just one????
+
 
   var k :| (k in oo) && objectInFlatten(b,k.owner);
 
-assert k.Ready();
-assert flatten(oo) >= flatten(k.owner);
-assert flatten(oo) decreases to flatten(k.owner);
-
-//you're far better on fracrmc shortts ...
-
+  assert k.Ready();
+  assert flatten(oo) >= flatten(k.owner);
+  assert flatten(oo) decreases to flatten(k.owner);
 
   var v := m.m[k];
   assert klonLine(k,v,m);
   assert klonIdentity(k,v,m);
 
   JUNKY(b,k.owner);
-//  JUNKY(c,v.owner);
-assert  objectInFlatten(b,k.owner);
+  //  JUNKY(c,v.owner);
+  assert objectInFlatten(b,k.owner);
   assert exists o <- k.owner :: inside(o,b);
 //  assert exists o <- v.owner :: inside(o,c);
 
@@ -173,21 +173,39 @@ assert v == m.m[k];
       //  FUCKED ///  work out the shit shit shit what to do here     ///
       ////////////////////////
 
+
+          BENMORE(k.owner, b, v.owner, c, m);
+
+MUNKY(b,oo,k.owner);
+MUNKY(c,co,v.owner);
+
+      assert  objectInFlatten(b,oo);
+      assert  objectInFlatten(c,co);
+
   } else if (outside(k, m.o))  { ///////////////////////////////////////////////////////////////////
                           assert k != m.o;
                           assert k == v;
                           assert k.owner == v.owner;
    assert objectInFlatten(k,oo);
    assert objectInFlatten(v,co);
-
-   assert objectInFlatten(b,k.owner);
-///\   assert objectInFlatten(c,v.owner);;
+MUNKY(b,oo,k.owner);
+MUNKY(c,co,v.owner);
+      assert objectInFlatten(b,k.owner);
+      assert objectInFlatten(c,v.owner);
 
    /// BENMORE(k.owner, b, v.owner, c, m);   // at this point we know k==v, so k.owner==v,owner, etc
 
-  assert exists o <- co :: inside(o,v);
+      assert exists o <- co :: inside(o,v);
 
    //assert c in flatten(co); //can we et this here? or onlyt afrer recursion?
+
+          BENMORE(k.owner, b, v.owner, c, m);
+
+MUNKY(b,oo,k.owner);
+MUNKY(c,co,v.owner);
+
+      assert  objectInFlatten(b,oo);
+      assert  objectInFlatten(c,co);
 
    } else { //////////////////////////////////////////////////////////////////////////////
           assert strictlyInside(k, m.o);
@@ -201,6 +219,12 @@ assert flatten(oo) >= flatten(k.owner);
 assert flatten(oo) decreases to flatten(k.owner);
 
           BENMORE(k.owner, b, v.owner, c, m);
+
+MUNKY(b,oo,k.owner);
+MUNKY(c,co,v.owner);
+
+      assert  objectInFlatten(b,oo);
+      assert  objectInFlatten(c,co);
 
    } ////////////////////////////////////////////////////////////////////////////////////
 
@@ -259,15 +283,26 @@ lemma FUNKY(aa : Object, bb : Object)
   requires aa.Ready()
   requires bb.Ready()
   requires aa in bb.AMFO
-  ensures bb.AMFO >= aa.AMFO
+   ensures bb.AMFO >= aa.AMFO
 {}
-
 
 lemma JUNKY(b : Object, aa : Owner)
   requires b.Ready()
   requires forall o <- aa :: o.Ready()
-  ensures objectInFlatten(b,aa) <==> exists a <- aa :: inside(a,b)
+   ensures objectInFlatten(b,aa) <==> exists a <- aa :: inside(a,b)
+   ensures objectInFlatten(b,aa) <==> flattenInFlatten({b},aa)
 {}
+
+
+lemma MUNKY(b : Object, aa : Owner, cc : Owner)
+  requires b.Ready()
+  requires forall o <- aa :: o.Ready()
+  requires forall o <- cc :: o.Ready()
+  requires flatten(aa) >= flatten(cc)
+  requires objectInFlatten(b,cc)
+   ensures objectInFlatten(b,aa)
+{}
+
 
 // wotif o.AMFO == o, aa, bb;   aa.AMFO = aa;  bb.AMFO == bb.
 
