@@ -80,6 +80,8 @@ lemma   BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
   requires b in m.m.Keys
 
   requires co == mapThruKlon(oo, m)
+        //this only applies to inside & perhas outside
+        //but NOT if we're at an the pivot!
   requires c  == m.m[b]   //the question is not whether c is the clone of b
                           //or even whether m.m[b] exists to be found
                           //the question is solely whether the ownerhsip relationsship
@@ -101,11 +103,6 @@ lemma   BENMORE(oo : Owner, b : Object, co : Owner, c : Object, m : Klon)
    if (b in oo) {
     assert co == mapThruKlon(oo,m);
       assert c == m.m[b];
-
-
-
-
-
 
 
       assert  objectInFlatten(b,oo);
@@ -186,6 +183,13 @@ MUNKY(c,co,v.owner);
                           assert k != m.o;
                           assert k == v;
                           assert k.owner == v.owner;
+
+                          assert forall oo <- k.owner ::
+                                  && (oo in v.owner)
+                                  && (oo == m.m[oo])
+                                  && (mapThruKlon(k.owner,m) == k.owner == v.owner)
+                                  ;
+
    assert objectInFlatten(k,oo);
    assert objectInFlatten(v,co);
 MUNKY(b,oo,k.owner);
