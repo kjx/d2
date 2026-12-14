@@ -36,6 +36,8 @@ lemma GLENMORE(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
     assert objectInFlatten(k,oo);
     assert co == mapThruKlon(oo, m);
     var v := m.m[k];
+    assert v in cb;
+    assert v in flatten(cb);
 
     if (k in oo) {
       assert v in co;
@@ -53,13 +55,12 @@ lemma GLENMORE(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
 
       assert v != c;
 
+assert k in flatten(ob);
+assert v in flatten(cb);
+assert o in flatten(oo);
+assert c in flatten(co);
 
       BENMORE(k, v, o, c, oo, ob, co, cb, m);
-
-      ///////////////////////////////////////////////////////////////////////////////////////////
-      assert  v in flatten(c.owner);
-      ///////////////////////////////////////////////////////////////////////////////////////////
-
 
       assert v in flatten(c.owner);
       assert v in c.AMFO;
@@ -114,6 +115,10 @@ lemma BENMORE(k : Object,  v : Object, o : Object, c : Object, oo : Owner,  ob :
   requires k in flatten(ob) // thus flatten(oo)
   requires o in flatten(oo) // thus flatten(oo)
   requires objectInFlatten(k,o.owner)
+
+  requires v in flatten(cb)
+  requires c in flatten(co)
+
 
   //  requires v in co  //this is unimagineably WRONG
   requires v == m.m[k]
@@ -206,6 +211,7 @@ lemma BENMORE(k : Object,  v : Object, o : Object, c : Object, oo : Owner,  ob :
   assert k != p;
   assert k in o.AMFX;
   assert objectInFlatten(k,p.owner);
+  assert d in flatten(co);
   BENMORE(k,v,p,d,oo,ob,co,cb,m);
 
 }
