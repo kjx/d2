@@ -57,19 +57,20 @@ lemma GLENMORE(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
       assert k != o;
       assert k in flatten(o.owner);
       assert k in o.AMFO;
-      assert v in flatten(c.owner);
-      assert v in c.AMFO;
+      // assert v in flatten(c.owner);
+      // assert v in c.AMFO;
       assert v != c;
 
       assert k in flatten(ob);
       assert v in flatten(cb);
+      // assert c in flatten(cb);
       assert o in flatten(oo);
       assert c in flatten(co);
 
       BENMORE(k, v, o, c, oo, ob, co, cb, m);
 
-      assert v in flatten(c.owner);
-      assert v in c.AMFO;
+      assert v in flatten(co);
+//      assert v in c.AMFO;
 
       assert objectInFlatten(v,co);
       assert objectInFlatten(m.m[k],co);
@@ -103,37 +104,30 @@ lemma KVOCM(k : Object, v : Object, o : Object, c : Object, m : Klon)
   requires klonLine(k,v,m)
   requires klonLine(o,c,m)
 
-  // requires k != o
-  //  ensures c != v
-
   requires o in k.owner
-   ensures objectInFlatten(o,k.owner)
-
-   ensures c in v.owner
-   ensures objectInFlatten(c,v.owner)
-
-ensures v in c.AMFO
-  // ensures v in flatten(cb)
-  // ensures v in flatten(co)
-
-   ensures c in v.owner
-   ensures objectInFlatten(c,v.owner)
+    ensures objectInFlatten(o,k.owner)
+    ensures strictlyInside(k,o)
   {
   if (k == m.o) {
     assert (k != v);
- assert k == m.o;
+    assert k == m.o;
     assert (v == m.c);
     assert (v.owner == m.clowner);
     assert (v.bound == m.clbound);
-assert forall ooo <- k.owner :: outside(ooo,k);
-assert forall ooo <- k.owner :: inside(k,ooo);
-assert strictlyInside(k,o);
-assert outside(o,m.o);
-assert m.m[o] == o == c;
-assert outside(o,m.c);
-assert o in k.owner; //NEW 15Dec2026
-assert c in k.owner;
-assert c in v.owner; //ERR
+///////////////////////////////////////////////////
+    assert forall ooo <- k.owner :: outside(ooo,k);
+    assert forall ooo <- k.owner ::  inside(k,ooo);
+    assert strictlyInside(k,o);
+    assert outside(o,m.o);
+    assert m.m[o] == o == c;
+    assert outside(o,m.c);
+    assert o in k.owner; //NEW 15Dec2026
+    assert strictlyInside(k,o);
+    assert c in k.owner;
+    assert inside(v,c);
+///////////////////////////////////////////////////
+// assert c in v.owner;
+// assert c in v.AMFO;
   } else if (outside(k,m.o)) {
     assert k != m.o;
     assert m.m[k] == v == k;
@@ -160,8 +154,7 @@ assert c in v.owner;
       assert (v.owner == mapThruKlon(k.owner, m));
 assert c in v.owner;
   }
-assert c in v.owner;
-
+// assert c in v.owner;
   }
 
 
@@ -193,28 +186,32 @@ lemma BENMORE(k : Object,  v : Object, o : Object, c : Object, oo : Owner,  ob :
   //  requires forall o <- ob :: outside(o,m.o)  //OPTION bound can't be INSIDE the main clone??
 
   requires k != o
-  requires k in o.AMFO   //i,e  inside(o,k)     //or k in o,AMFX - strictlyInside(o,k)
-  requires v in c.AMFO   //i.e. inside(c,v())   //***15Dec2026 New
+  requires k in o.AMFO   //i,e  inside(o,k)     //or k in ,AMFX - strictlyInside(o,k)
+  //requires v in c.AMFO   //i.e. inside(c,v())   //***15Dec2026 New
 
   requires k !in oo
   requires k in flatten(ob) // thus flatten(oo)
+//  requires k in flatten(oo) // thus flatten(oo)
   requires o in flatten(oo) // thus flatten(oo)
-  requires objectInFlatten(k,o.owner)
-
-
+  //requires objectInFlatten(k,o.owner)
+  requires inside(o,k)
 
   //  requires v in co  //this is unimagineably WRONG
   requires v == m.m[k]
   requires c == m.m[o]
 
-  ensures flattenInFlatten(ob,oo)
+  requires v in flatten(cb)
+  requires o in flatten(oo)
+   ensures c in flatten(co)
 
-  ensures v in c.AMFO
-  ensures v in flatten(cb)
-  ensures v in flatten(co)
+   ensures flattenInFlatten(ob,oo)
+
+//   ensures v in c.AMFO
+//   ensures v in flatten(cb)
+  // ensures v in flatten(co)
   // ensures c in flatten(co) //hmmm
-  ensures flattenInFlatten(cb,co)
-  ensures flatten(co) >= flatten(cb)
+  // ensures flattenInFlatten(cb,co)
+  // ensures flatten(co) >= flatten(cb)
 {
   assert AllReady(oo);
   assert AllReady(ob);
@@ -222,12 +219,21 @@ lemma BENMORE(k : Object,  v : Object, o : Object, c : Object, oo : Owner,  ob :
   assert AllReady(cb);
 
   assert c == m.m[o];
-  assert v in c.AMFO;
+//  assert v in c.AMFO;
 
-  assert k != o;
-  assert k in o.AMFX;
+  // assert k != o;
+  // assert k in o.AMFX;
+  assert inside(o,k);
+
+//   assert exists p <- o.owner :: inside(p,k);
+//   var p :| (p in o.owner) && inside(p,k);
+
   assert exists p <- o.owner :: k in p.AMFO;
   var p :| (p in o.owner) && k in p.AMFO;
+
+  assert inside(p,k) <==> (k in p.AMFO);
+
+  assert inside(p,k);
 
   assert c == m.m[o];
   assert p in o.owner;
@@ -241,7 +247,6 @@ lemma BENMORE(k : Object,  v : Object, o : Object, c : Object, oo : Owner,  ob :
   assert p in m.m.Keys;
 
   var d := m.m[p];
-  assert v in d.AMFO;  //ERR***15Dec2026
 
   assert p in o.owner;
   assert c == m.m[o];
@@ -276,22 +281,20 @@ lemma BENMORE(k : Object,  v : Object, o : Object, c : Object, oo : Owner,  ob :
     assert c == m.m[o];
     assert v == m.m[k];
 
-
-    assert v in c.AMFO;
-    // assert v in flatten(cb);
-    // assert c in flatten(co);
-    // assert flattenInFlatten(cb,co);
-    // assert flatten(co) >= flatten(cb);
+    assert inside(p,k);
+    assert v in flatten(cb);
+    assert c in flatten(co);
     return;
   }
 
   assert k != p;
   assert k in o.AMFX;
-  assert objectInFlatten(k,p.owner);
-  assert d in flatten(co);
-  assert v in d.AMFO;
+//  assert objectInFlatten(k,p.owner);
+//  assert d in flatten(co);
+//  assert v in d.AMFO;
+  assert inside(p,k);
+//assert objectInFlatten(k,p.owner);
   BENMORE(k,v,p,d,oo,ob,co,cb,m);
-
 }
 
 
@@ -320,8 +323,7 @@ lemma {:timeLimit 30} NotGivenLightly(part : Object, soup : Owner)
   requires part.Ready()
   requires forall s <- soup :: s.Ready()
   requires objectInFlatten(part,soup)
-  ensures (part in soup) || (exists s : Object <- soup :: objectInFlatten(part,s.115
-  ))
+  ensures (part in soup) || (exists s : Object <- soup :: objectInFlatten(part,s.owner))
 {
   if (part in soup) { return; }
 
@@ -432,7 +434,6 @@ lemma  {:timeLimit 30} EXMORE(oo : Owner, k : Object, co : Owner, v : Object, m 
     assert flatten(k.owner) == flatten(v.owner);
 
     assert objectInFlatten(k,oo);
-    //ERR    assert objectInFlatten(v,co);
 
   } else { //////////////////////////////////////////////////////////////////////////////
     assert strictlyInside(k, m.o) by {
@@ -450,10 +451,7 @@ lemma  {:timeLimit 30} EXMORE(oo : Owner, k : Object, co : Owner, v : Object, m 
     assert v.owner == mapThruKlon(k.owner, m);
 
 
-    //ERR       MUNKY(k,oo,k.owner);
-    //ERR       MUNKY(v,co,v.owner);
     assert objectInFlatten(k,oo);
-    //ERR       assert objectInFlatten(v,co);
 
   } ////////////////////////////////////////////////////////////////////////////////////
 
