@@ -4,6 +4,61 @@ include "Ownership-Flatten.dfy"
 include "Set-Lemmata.dfy"
 
 
+
+predicate springbank(oa : Owner, ob : Owner) : (rv : bool)
+  requires AllReady(flatten(oa))
+  requires AllReady(flatten(ob))
+      {forall b <- ob, bb <- b.AMFO :: exists a <- oa, aa <- a.AMFO :: aa == bb}
+
+
+lemma SPRINGBANK0(oa : Owner, ob : Owner)
+  requires AllReady(flatten(oa))
+  requires AllReady(flatten(ob))
+  requires forall b <- ob, bb <- b.AMFO :: exists a <- oa, aa <- a.AMFO :: aa == bb
+   ensures flatten(oa) >= flatten(ob)
+{}
+
+lemma SPRINGBANK1(oa : Owner, ob : Owner)
+  requires AllReady(flatten(oa))
+  requires AllReady(flatten(ob))
+  requires flatten(oa) >= flatten(ob)
+   ensures forall b <- ob, bb <- b.AMFO :: exists a <- oa, aa <- a.AMFO :: aa == bb
+{}
+
+lemma SPRINGBANK2(oa : Owner, ob : Owner)
+  requires AllReady(flatten(oa))
+  requires AllReady(flatten(ob))
+  requires springbank(oa,ob)
+   ensures flatten(oa) >= flatten(ob)
+{}
+
+lemma SPRINGBANK3(oa : Owner, ob : Owner)
+  requires AllReady(flatten(oa))
+  requires AllReady(flatten(ob))
+  requires flatten(oa) >= flatten(ob)
+   ensures springbank(oa,ob)
+{}
+
+lemma SPRINGBANK4(oa : Owner, ob : Owner)
+  requires AllReady(flatten(oa))
+  requires AllReady(flatten(ob))
+  requires springbank(oa,ob)
+   ensures forall b <- ob, bb <- b.AMFO :: exists a <- oa, aa <- a.AMFO :: aa == bb
+{}
+
+lemma SPRINGBANK5(oa : Owner, ob : Owner)
+  requires AllReady(flatten(oa))
+  requires AllReady(flatten(ob))
+  requires forall b <- ob, bb <- b.AMFO :: exists a <- oa, aa <- a.AMFO :: aa == bb
+   ensures springbank(oa,ob)
+{}
+
+
+
+
+
+
+
 lemma GLENMORE(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
   //given flattenInFlatten(ob,oo), ensure flattenInFlatten(cb,co)
 
@@ -82,6 +137,8 @@ lemma GLENMORE(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
 
 
 lemma KVOCM(k : Object, v : Object, o : Object, c : Object, m : Klon)
+ //have broken this with the latest edits
+
   //k - element of "bound" (flatten ob) that we are looking for
   //v - element of clone bound v = m.m[k]
   //o - element of "owner we are currently working up"
@@ -104,10 +161,20 @@ lemma KVOCM(k : Object, v : Object, o : Object, c : Object, m : Klon)
   requires klonLine(k,v,m)
   requires klonLine(o,c,m)
 
-  requires o in k.owner
-    ensures objectInFlatten(o,k.owner)
-    ensures strictlyInside(k,o)
+  requires inside(o,k)
+   ensures inside(c,v)
+//   ensures flatten()///who the FUCK KNOWA
+
+//   requires o in k.owner
+//     ensures objectInFlatten(o,k.owner)
+//     ensures strictlyInside(k,o)
   {
+if (k == o) {
+  assert v == c;
+  assert o.AMFO == k.AMFO;
+  return;
+  }
+
   if (k == m.o) {
     assert (k != v);
     assert k == m.o;
@@ -124,7 +191,7 @@ lemma KVOCM(k : Object, v : Object, o : Object, c : Object, m : Klon)
     assert o in k.owner; //NEW 15Dec2026
     assert strictlyInside(k,o);
     assert c in k.owner;
-    assert inside(v,c);
+    assert inside(c,v);
 ///////////////////////////////////////////////////
 // assert c in v.owner;
 // assert c in v.AMFO;
@@ -140,6 +207,7 @@ lemma KVOCM(k : Object, v : Object, o : Object, c : Object, m : Klon)
     assert outside(o,m.o);
     assert m.m[o] == o == c;
     assert outside(o,m.c);
+assert inside(c,v);
 assert c in v.owner;
   } else {
       assert not(outside(k, m.o));
@@ -592,6 +660,10 @@ lemma FLATWISE(aa : Owner, bb : Owner)
   ensures (flatten(aa) >= flatten(bb))
      <==> (forall b <- bb :: flatten(aa) >= b.AMFO)
 {}
+
+
+
+
 
 predicate flattenInFlatten(bb : Owner, aa : Owner) : (rv : bool)
   ensures rv <==> (flatten(aa) >= flatten(bb))
