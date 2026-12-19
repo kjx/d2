@@ -12,6 +12,7 @@ predicate hazelburn(oa : Owner, ob : Owner, pivot : Object) : (rv : bool)
    ensures rv <==> (springbank(oa,ob))
    ensures rv <==> (forall b <- flatten(ob) :: b in flatten(oa))
    ensures rv <==> (flatten(oa) >= flatten(ob))
+   ensures rv <==> (interior(oa,ob))
    { longrow4(oa, ob, oa, pivot) }
 
 predicate longrow4(oa : Owner, ob : Owner, og : Owner, pivot : Object) : (rv : bool)
@@ -41,8 +42,8 @@ predicate longrow3(oa : Owner, b : Object, og : Owner, pivot : Object) : (rv : b
    ensures rv <==> b in flatten(oa)
    ensures rv  ==> b in flatten(og)
      {
-           && (exists a : Object <- oa :: inside(a,b))
-           && (var a :| (a in oa) && inside(a,b); longrow(a, b, og, pivot))
+           && (exists a : Object <- oa :: inside(a,b) && longrow(a, b, og, pivot))
+           && (var a :|      (a in oa) && inside(a,b);   longrow(a, b, og, pivot))
      }
 
 predicate longrow(a : Object, b : Object, og : Owner, pivot : Object) : (rv : bool)
@@ -60,22 +61,6 @@ predicate longrow(a : Object, b : Object, og : Owner, pivot : Object) : (rv : bo
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 lemma HAZELBURN(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
   //given flattenInFlatten(ob,oo), ensure flattenInFlatten(cb,co)
 
@@ -84,22 +69,156 @@ lemma HAZELBURN(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
   requires AllReady(flatten(co))
   requires AllReady(flatten(cb))
   requires klonCalid(m)
-  requires m.m.Keys >= oo
-  requires m.m.Keys >= ob
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
 
-  requires springbank(oo,ob)
+  requires flatten(oo) >= flatten(ob)
+   ensures interior(oo,ob)
+   ensures hazelburn(oo,ob,m.o)
 
-  requires co == mapThruKlon(oo, m)
-  requires cb == mapThruKlon(ob, m)
+  requires co == mapThruKlon(oo,m)
+  requires cb == mapThruKlon(ob,m)
 
-  ensures springbank(cb,co)
-
+  ensures hazelburn(co,cb,m.c)
+  ensures flatten(co) >= flatten(cb)
+  ensures interior(co,cb)
 {
+  assert m.m.Keys   >= flatten(ob);
+  assert m.m.Values >= flatten(cb);
+
+  forall b' <- flatten(oo) ensures (var b := m.m[b']; longrow3(co,b,co,m.c))
+//  forall b <- flatten(cb) ensures (longrow3(co,b,co,m.c))
+   {
+///    assert longrow3(co,b,co,m.c);
+   }
+
+
+
+
+      // assert exists b' <- flatten(oo)  :: m.m[b'] == b;
+/// ear fropsps off>
+//
+// THERE_IS_A_SEED(oo,b');
+// assert exists o : Object <- oo :: inside(o,b');
+// var o :| (o in oo) && inside(o,b');
+//
+// assert o in oo;
+// assert co == mapThruKlon(oo,m);
+//
+// assert m.m[o] in co;
+//
+// var b := m.m[b'];
+// var a := m.m[o];
+// assert a in co;
+//
+// assert inside(o,b');
+// //assert b in flatten(co);
+//
+// // assert inside(a,b);
+// THERE_IS_A_SEED(co,b);
+// assert exists a : Object <- co :: inside(a,b);
+
+   }
+
+
+
+
+
+lemma flatInside(oo : Owner, b : Object)
+  requires forall o <- oo :: o.Ready()
+  requires b in flatten(oo)
+  requires b.Ready()
+  requires isFlat(oo)
+   ensures exists a : Object <- oo :: inside(a,b)
+     {}
+
+ghost function SEED(oo : Owner, b : Object) : (a : Object)
+  requires forall o <- oo :: o.Ready()
+  requires b in flatten(oo)
+  requires exists a <- oo :: inside(a,b)
+  requires b.Ready()
+   ensures (a in oo) && inside(a,b)
+   {
+      assert exists a <- oo :: inside(a,b);
+      var a :| (a in oo) && inside(a,b);
+      a
+     }
+
+lemma THERE_IS_A_SEED(oo : Owner, b : Object)
+  requires forall o <- flatten(oo) :: o.Ready()
+  requires b.Ready()
+  requires b in flatten(oo)
+   ensures exists a <- oo :: inside(a,b)
+   {}
+
+lemma THERE_IS_A_MAP(oo : Owner, m : Klon)
+
+{}
+
+lemma SOPHIA(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  requires ROO: AllReady(flatten(oo))
+  requires ROB: AllReady(flatten(ob))
+//   requires RCO: AllReady(flatten(co))
+//   requires RCB: AllReady(flatten(cb))
+//   requires KCM: klonCalid(m)
+//   requires KOO: m.m.Keys >= flatten(oo)
+//   requires KOB: m.m.Keys >= flatten(ob)
+//   requires VCB: m.m.Values >= flatten(cb)
+//
+//   requires HZB: hazelburn(oo,ob,m.o)
+//
+//   requires MCO: co == mapThruKlon(oo, m)
+//   requires MCB: cb == mapThruKlon(ob, m)
+{
+   assert (forall bb <- flatten(oo) :: exists b <- oo :: inside(b,bb)) by { reveal ROO; forall bb <- flatten(oo) { THERE_IS_A_SEED(oo,bb); }}
+//
+//   assert  forall b' <- flatten(oo) :: exists o : Object <- oo :: inside(o,b') by { reveal ROO; }
+
+  assert (forall bb <- flatten(ob) :: exists b <- ob :: inside(b,bb)) by { reveal ROB; forall bb <- flatten(ob) { THERE_IS_A_SEED(ob,bb); }}
+
+
+//   assert forall bb <- flatten(oo) :: exists a <- oo, aa <- a.AMFO :: aa == bb by { reveal ROO; }
+//
+//   assert forall b : Object <- flatten(oo) :: exists a : Object <- oo :: (b in a.AMFO)by { reveal ROO; }
 }
 
 
 
+lemma SOPHIA_BROKEN(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
 
+  requires interior(oo,ob)
+  requires hazelburn(oo,ob,m.o)
+  requires co == mapThruKlon(oo, m)
+  requires cb == mapThruKlon(ob, m)
+{
+  forall b' <- flatten(oo) { b'.ExtraReady(); }
+
+  assert (forall bb <- flatten(oo) :: exists b <- oo :: inside(b,bb));
+
+  assert  forall b' <- flatten(oo) :: exists o : Object <- oo :: inside(o,b');
+
+  assert (forall bb <- flatten(ob) :: exists b <- ob :: inside(b,bb));
+
+
+  assert forall b <- ob, bb <- b.AMFO :: exists a <- oo, aa <- a.AMFO :: aa == bb;
+
+  assert forall bb <- flatten(oo) :: exists a <- oo, aa <- a.AMFO :: aa == bb;
+
+  assert forall b : Object <- flatten(oo) :: exists a : Object <- oo :: (b in a.AMFO);
+
+}
+
+
+predicate interior(aa : Owner, bb : Owner) {flatten(aa) >= flatten(bb)}
 
 predicate springbank(oa : Owner, ob : Owner) : (rv : bool)
  //AMNFO based version of flatten(oa) >= flatten(ob)
@@ -148,6 +267,26 @@ lemma SPRINGBANK5(oa : Owner, ob : Owner)
   requires forall b <- ob, bb <- b.AMFO :: exists a <- oa, aa <- a.AMFO :: aa == bb
    ensures springbank(oa,ob)
 {}
+
+
+lemma SPRINGBANK7 (ob : Owner)
+  requires AllReady(flatten(ob))
+{
+ assert (forall bb <- flatten(ob) :: exists b <- ob :: inside(b,bb));
+}
+
+lemma SPRINGBANK8 (a : Object, z : Object, ob : Owner)
+  requires a.Ready()
+  requires z.Ready()
+  requires AllReady(flatten(ob))
+   ensures forall oo <- flatten({a}) :: inside(a,oo)
+   ensures (forall bb <- flatten(ob) :: bb in flatten(ob))
+   ensures (forall bb <- flatten(ob) :: exists b <- ob :: bb in b.AMFO)
+   ensures (forall bb <- flatten(ob) :: exists b <- ob :: inside(b,bb))
+{
+ // forall bb <- flatten(ob)  { FLATAMFO(bb); }
+ assert (forall bb <- flatten(ob) :: exists b <- ob :: inside(b,bb));
+}
 
 lemma SPRINGBANK9(oa : Owner, ob : Owner)
   requires AllReady(flatten(oa))
@@ -847,8 +986,11 @@ lemma DUNKY(b : Object)
   ensures flatten(b.owner) == b.AMFX
 {}
 
-
-
+lemma ZUNKY(o : Object, m : Klon)
+ requires klonCalid(m)
+ requires m.objectInKlon(o)
+  ensures m.allInKlon(o.AMFO)
+  {}
 
 
 
