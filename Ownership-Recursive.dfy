@@ -40,32 +40,32 @@ function collectAllOwners(o : Object) : (rv : Owner)
   {o} + o.owner + (set xo <- o.owner, co <- collectAllOwners(xo) :: co)
 }
 
-function collectAllXOwners(o : Object) : (rv : Owner)
+function collectAllXwners(o : Object) : (rv : Owner)
   decreases o.AMFO
    requires o.Ready()
     ensures rv < o.AMFO
     ensures rv <= o.AMFX
 //  ensures rv == o.AMFX
 {
-  o.owner + (set oo <- o.owner, ooo <- collectAllXOwners(oo) :: ooo)
+  o.owner + (set oo <- o.owner, ooo <- collectAllXwners(oo) :: ooo)
 }
 
 // lemma CXO(o : Object)
 // //  decreases o.AMFO
 //   requires o.Ready()
 // //   ensures rv <= o.AMFO
-//   ensures collectAllOwners(o) == (collectAllXOwners(o) + {o})
+//   ensures collectAllOwners(o) == (collectAllXwners(o) + {o})
 // {
 //   if (o.owner == {})
 //    {
 //     assert collectAllOwners(o) == {o};
-//     assert collectAllXOwners(o) == {};
+//     assert collectAllXwners(o) == {};
 //     assert {o} == {} + {o};
-//     assert collectAllOwners(o) == (collectAllXOwners(o) + {o});
+//     assert collectAllOwners(o) == (collectAllXwners(o) + {o});
 //    }
 //    else
 //    {
-//     assume  collectAllOwners(o) == (collectAllXOwners(o) + {o});
+//     assume  collectAllOwners(o) == (collectAllXwners(o) + {o});
 //    }
 //
 // }
