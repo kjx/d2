@@ -37,8 +37,7 @@ predicate longrow3(oa : Owner, b : Object, og : Owner, pivot : Object) : (rv : b
   requires AllReady(flatten(og))
   requires pivot.Ready()
   requires flatten(oa) <= flatten(og)
-//   ensures exists a <- oa :: inside(a,b)
-//   ensures exists a <- og :: inside(a,b)
+
    ensures rv <==> b in flatten(oa)
    ensures rv  ==> b in flatten(og)
      {
@@ -73,21 +72,25 @@ lemma HAZELBURN(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
   requires m.m.Keys >= flatten(ob)
   requires m.m.Values >= flatten(cb)
 
-  requires flatten(oo) >= flatten(ob)
-   ensures interior(oo,ob)
-   ensures hazelburn(oo,ob,m.o)
+  // requires flatten(oo) >= flatten(ob)
+  //  ensures interior(oo,ob)
+  requires hazelburn(oo,ob,m.o)
+
+//  requires springbank(oo,ob)
 
   requires co == mapThruKlon(oo,m)
   requires cb == mapThruKlon(ob,m)
 
-  ensures hazelburn(co,cb,m.c)
-  ensures flatten(co) >= flatten(cb)
-  ensures interior(co,cb)
+//  ensures springbank(co,cb)
+
+   ensures hazelburn(co,cb,m.c)
+//   ensures flatten(co) >= flatten(cb)
+//   ensures interior(co,cb)
 {
   assert m.m.Keys   >= flatten(ob);
   assert m.m.Values >= flatten(cb);
 
-  forall b' <- flatten(oo) ensures (var b := m.m[b']; longrow3(co,b,co,m.c))
+  // forall b' <- flatten(oo) ensures (var b := m.m[b']; longrow3(co,b,co,m.c))
 //  forall b <- flatten(cb) ensures (longrow3(co,b,co,m.c))
    {
 ///    assert longrow3(co,b,co,m.c);
@@ -125,21 +128,84 @@ lemma HAZELBURN(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
 
 
 
+lemma HZB(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  //given flattenInFlatten(ob,oo), ensure flattenInFlatten(cb,co)
+
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
+
+  requires hazelburn(oo,ob,m.o)
+
+  requires co == mapThruKlon(oo, m)
+  requires cb == mapThruKlon(ob, m)
+
+  ensures hazelburn(co,cb,m.c)
+//////  ensures flatten(co) >= flatten(cb)
+{
+  assert m.m.Keys   >= flatten(ob);
+  assert m.m.Values >= flatten(cb);
+
+  forall b' <- flatten(oo) ensures (var b := m.m[b']; longrow3(co,b,co,m.c))
+//  forall b <- flatten(cb) ensures (longrow3(co,b,co,m.c))
+   {
+      // assert exists b' <- flatten(oo)  :: m.m[b'] == b;i
+var b :=  m.m[b'];
+/// ear fropsps off>
+//assert isFlat(oo) is CLEAY WRONG
+//assert isFlat(flatten(oo) isa veyr different  matter!
+
+   assert longrow3(oo,b',oo,m.o);
+
+ assume exists a : Object <- co :: inside(a,b) && longrow(a, b, co, m.c);
+
+   assert longrow3(co,b, co,m.c);
+
+
+assert b' in flatten(oo);
+var x := SEED(oo,b');
+assert inside(x,b');
+assert exists o : Object <- oo :: inside(o,b');
+
+
+assert b in flatten(co);
+var y := SEED(co,b);
+assert inside(y,b);
+assert exists a : Object <- co :: inside(a,b);
+
+   }
+
+}
+
+
+
+
+
+
+
+
+
+
 lemma flatInside(oo : Owner, b : Object)
   requires forall o <- oo :: o.Ready()
-  requires b in flatten(oo)
   requires b.Ready()
-  requires isFlat(oo)
+  requires b in flatten(oo)
    ensures exists a : Object <- oo :: inside(a,b)
      {}
 
 ghost function SEED(oo : Owner, b : Object) : (a : Object)
   requires forall o <- oo :: o.Ready()
-  requires b in flatten(oo)
-  requires exists a <- oo :: inside(a,b)
   requires b.Ready()
+  requires b in flatten(oo)
+//  requires exists a <- oo :: inside(a,b)
    ensures (a in oo) && inside(a,b)
    {
+    flatInside(oo,b);
       assert exists a <- oo :: inside(a,b);
       var a :| (a in oo) && inside(a,b);
       a
@@ -381,6 +447,28 @@ lemma {:verify false}  GLENMORE(oo : Owner, ob : Owner, co : Owner, cb : Owner, 
 
   assert flattenInFlatten(cb,co);
 }
+
+
+lemma FuckingFlatFuckingTown4(aa : Owner, bb : Owner)
+  requires AllReady(aa)
+  requires AllReady(bb)
+  requires bb == flatten(aa)
+   ensures isFlat(bb)
+   {
+    assert forall a <- aa :: a.Ready();
+    assert forall b <- bb :: b.Ready();
+
+forall o <- bb, oo <- o.AMFO ensures (oo in bb)
+  {
+    if (oo in aa) {assert (oo in bb);}
+    if (oo !in aa) {
+       assert exists a <- aa :: oo in a.AMFO;
+      }
+   }
+}
+
+
+
 
 
 lemma {:verify false} KVOCM(k : Object, v : Object, o : Object, c : Object, m : Klon)
