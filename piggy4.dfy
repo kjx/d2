@@ -79,6 +79,16 @@ lemma FLAT_IN_KLON(oo : Owner, m : Klon)
    ensures m.m.Keys >= flatten(oo)
 {}
 
+
+
+lemma FLATTEN_FLAT(oo : Owner)
+  requires AllReady(flatten(oo))
+   ensures forall a <- oo :: flatten(oo) >= flatten({a})
+{}
+
+
+
+
 lemma REACHING_KNUT0(a : Object, b : Object, pivot : Object)
   requires a.Ready()
   requires b.Ready()
@@ -105,6 +115,7 @@ lemma REACHING_KNUT1(a : Object, pivot : Object)
      o in collectObjectOwnerReaching(a,pivot)
 {}
 
+
 lemma REACHING_KNUT2(oo : Owner, o : Object, co : Owner, c : Object, m : Klon)
   requires AllReady(flatten(oo))
   requires o.Ready()
@@ -122,14 +133,85 @@ lemma REACHING_KNUT2(oo : Owner, o : Object, co : Owner, c : Object, m : Klon)
 
 
   requires recObjectReachingOwner(oo, o, oo, m.o)
-   ensures recObjectReachingOwner(co, c, co, m.c)
+   ensures recObjectReachingOwner(co, c, co, m.c) //ERR
 {
 
+//recObjectReachingOwner(co, c, co, m.c)
 
+assert exists voo <- oo :: inside(voo,o) && recObjectReachingObject(voo, o, oo, m.o);
+var voo :| (voo in oo)  && inside(voo,o) && recObjectReachingObject(voo, o, oo, m.o);
+assert  recObjectReachingObject(voo, o, oo, m.o);
+
+// assert flatten(co) >= flatten({c});
+
+FLATTEN_FLAT(co);
+assert forall a <- co :: flatten(co) >= flatten({a});
+
+assert co == mapThruKlon(oo,m);
+assert c == m.m[o];
+var vco := m.m[voo];
+assert voo in oo;
+assert inside(voo,o);
+assert vco in co;
+
+REACHING_KNUT3(oo,voo,co,vco,m);
+
+assert inside(vco,c); //ERR
+assert recObjectReachingObject(vco, c, co, m.c); //ERR
+
+assert exists a <- co :: inside(a,c) && recObjectReachingObject(a, c, co, m.c);
+
+// Inside recObjectReachingOwner(co, c, co, m.c)
+// Could not prove: exists a <- co :: inside(a,c)
+///    && recObjectReachingObject(a, b, orig, pivot)
 
 }
 
 //NEW LEMMA IDEA - b in collectObjectOwnerReaching(a,pivot) vs frokmparthtowholewithouttheTroll(a,b,pivot)
+
+
+
+
+
+
+lemma REACHING_KNUT3(oo : Owner, voo : Object, co : Owner, vco : Object, m : Klon)
+   //FUCK THIS - am i just recreatiung KNUT2??
+  requires AllReady(flatten(oo))
+  requires voo.Ready()
+  requires AllReady(flatten(co))
+  requires vco.Ready()
+  requires klonCalid(m)
+  requires m.m.Keys >= (oo)
+  requires voo in m.m.Keys
+   ensures m.m.Keys >= flatten(oo)
+
+  requires co == mapThruKlon(oo,m)
+  requires inside(voo, m.o)   //TOO STRONG
+  requires vco == m.m[voo]
+   ensures inside(vco, m.c)   //TOO STRONG
+{}
+
+
+
+lemma REACHING_KNUT4(oo : Owner, voo : Object, co : Owner, vco : Object, m : Klon)
+   //FUCK THIS - am i just recreatiung KNUT2??
+  requires AllReady(flatten(oo))
+  requires voo.Ready()
+  requires AllReady(flatten(co))
+  requires vco.Ready()
+  requires klonCalid(m)
+  requires m.m.Keys >= (oo)
+  requires voo in m.m.Keys
+   ensures m.m.Keys >= flatten(oo)
+
+  requires co == mapThruKlon(oo,m)
+  requires inside(voo, m.o)   //TOO STRONG
+  requires vco == m.m[voo]
+   ensures inside(vco, m.c)   //TOO STRONG
+{}
+
+
+
 
 lemma REACHING_OK(b' : Object, b : Object,  m : Klon)
   requires klonCalid(m)
@@ -176,7 +258,7 @@ lemma REACHING_OK(b' : Object, b : Object,  m : Klon)
 }
 //NEED a leema to say e,g. o in Klon,  o <= pivot. all the reaching stuff is "OK" while mlon is valid
 //ALSO
-// for obejcts inside the pibot & n the shadopw of the oo (or perhaps for the lot)
+// for obejcts inside the pibot & n the s3hadopw of the oo (or perhaps for the lot)
 // there/ds a pretyt close relationshop there between keys & values,  and ownerhsiop and blhj blajh b;lavj...
 //
 
@@ -184,6 +266,7 @@ lemma CLONING_PRESERVES_OWNERSHIP(oo : Owner, ob : Owner, co : Owner, cb : Owner
   //given flattenInFlatten(ob,oo), ensure flattenInFlatten(cb,co)
 
   requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
   requires AllReady(flatten(co))
   requires AllReady(flatten(cb))
   requires klonCalid(m)
@@ -208,15 +291,137 @@ lemma CLONING_PRESERVES_OWNERSHIP(oo : Owner, ob : Owner, co : Owner, cb : Owner
 
         assert recObjectReachingOwner(oo, b', oo, m.o);
 
+        RORO(oo,b',oo, co,b,co, m);
 //exists a <- aa :: inside(a,b) && recObjectReachingObject(a, b, orig, pivot)
-        assert recObjectReachingOwner(co, b,  co, m.c);
+        assert recObjectReachingOwner(co, b,  co, m.c); //ERR
       }
 
-assert forall b <- collectOwnerReaching(cb,m.c) :: recObjectReachingOwner(co,b,co,m.c);
+assert forall b <- collectOwnerReaching(cb,m.c) :: recObjectReachingOwner(co,b,co,m.c);  //ERR
+
+assert recOwnerReaching(co,cb,m.c);
 }
 
+lemma CLONING_PRESERVES_IDENTITY(k : Object, v : Object, m : Klon)
+  requires k.Ready()
+  requires v.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(k)
+  requires v == m.m[k]
+  requires klonLine(k,v,m)
+  requires strictlyInside(k,m.o)
+
+   ensures klonIdentity(k,v,m)
+   ensures strictlyInside(v,m.c)
+   ensures v.owner == mapThruKlon(k.owner,m)
+   ensures v.bound == mapThruKlon(k.bound,m)
+{
+//    assert klonReady(m);
+//    assert klonIdentity(k,v,m);
+    assert strictlyInside(k,m.o);
+    assert k != v;
+    assert k != m.o;
+    assert v.owner == mapThruKlon(k.owner,m);
+    assert v.bound == mapThruKlon(k.bound,m);
+}
+
+lemma CLONING_PRESERVES_INSIDE(k : Object, v : Object, l : Object, w : Object, m : Klon)
+  requires k.Ready()
+  requires v.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(k)
+  requires v == m.m[k]
+  requires klonLine(k,v,m)
+  requires strictlyInside(k,m.o)
+
+   ensures strictlyInside(v,m.c)
+   ensures v.owner == mapThruKlon(k.owner,m)
+   ensures v.bound == mapThruKlon(k.bound,m)
+
+  requires l.Ready()
+  requires w.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(l)
+  requires w == m.m[l]
+  requires klonLine(l,w,m)
+  requires strictlyInside(l,m.o)
+
+   ensures strictlyInside(w,m.c)
+   ensures w.owner == mapThruKlon(l.owner,m)
+   ensures w.bound == mapThruKlon(l.bound,m)
+
+  requires inside(k,l) <==> inside(v,w)
+  requires strictlyInside(k,l) <==> strictlyInside(v,w)
+  {
+    CLONING_PRESERVES_IDENTITY(k,v,m);
+    assert strictlyInside(k,m.o);
+    assert v.owner == mapThruKlon(k.owner,m);
+    assert v.bound == mapThruKlon(k.bound,m);
+    CLONING_PRESERVES_IDENTITY(l,w,m);
+    assert strictlyInside(l,m.o);
+    assert w.owner == mapThruKlon(l.owner,m);
+    assert w.bound == mapThruKlon(l.bound,m);
+  }
+
+lemma RORO(oo : Owner, o : Object, ooo : Owner,
+           co : Owner, c : Object, oco : Owner, m : Klon)
+
+  requires AllReady(flatten(oo))
+  requires o.Ready()
+  requires AllReady(flatten(ooo))
+  requires m.o.Ready()
+
+  requires flatten(ooo) >= flatten(oo)
+   ensures forall a <- oo :: flatten(ooo) >= flatten({a})
+   ensures exists a <- oo :: inside(a,o)
+   ensures (o in collectOwnerReaching(oo,m.o))
+
+  requires AllReady(flatten(co))
+  requires c.Ready()
+  requires AllReady(flatten(oco))
+  requires m.c.Ready()
+
+  requires flatten(oco) >= flatten(co)
+   ensures forall a <- co :: flatten(oco) >= flatten({a})
+   ensures exists a <- co :: inside(a,c)
+   ensures (c in collectOwnerReaching(co,m.c))
 
 
+  requires klonCalid(m)
+
+  requires m.m.Keys >= oo > {}
+  requires co == mapThruKlon(oo,m)
+
+  requires recObjectReachingOwner(oo, o, ooo, m.o)
+   ensures recObjectReachingOwner(co, c, oco, m.c)
+{
+  assert recObjectReachingOwner(oo, o, ooo, m.o);
+
+assert exists a <- oo :: inside(a,o) && strictlyInside(a,m.o) && recObjectReachingObject(a, o, ooo, m.o);
+var voo :| (voo in oo) && inside(voo,o) && strictlyInside(voo,m.o) && recObjectReachingObject(voo, o, ooo, m.o);
+
+assert inside(voo,o);
+assert (flatten(ooo) >= flatten({voo}));
+assert recObjectReachingObject(voo, o, ooo, m.o);
+
+var vco := m.m[voo];
+
+CLONING_PRESERVES_INSIDE(voo,vco, o,c, m);
+
+assert inside(vco,c);
+assert (flatten(oco) >= flatten({vco}));
+assert recObjectReachingObject(vco, c, oco, m.c);
+
+assert flatten(oco) >= flatten(co);
+
+assert exists a <- co ::
+    && true
+         && inside(a,c)
+         && (flatten(oco) >= flatten({a}))
+         && recObjectReachingObject(a, c, oco, m.c)
+          ;
+
+  assert recObjectReachingOwner(co, c, oco, m.c);
+}
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -239,9 +444,31 @@ lemma OWNER_REACHING0(aa : Owner, bb : Owner, pivot : Object)
   requires forall b <- bb :: b.Ready()
   requires pivot.Ready()
    ensures moreElementsReaching(aa,bb,pivot) <==> supersetReaching(aa,bb,pivot)
+
+ //  ensures recOwnerReaching(aa,bb,pivot) <==> moreElementsReaching(aa,bb,pivot)
+ //  ensures recOwnerReaching(aa,bb,pivot) <==> supersetReaching(aa,bb,pivot)
     {}
 
 lemma OWNER_REACHING1(aa : Owner, bb : Owner, pivot : Object)
+  requires forall a <- aa :: a.Ready()
+  requires forall b <- bb :: b.Ready()
+  requires pivot.Ready()
+   ensures recOwnerReaching(aa,bb,pivot)  ==> moreElementsReaching(aa,bb,pivot)
+   ensures recOwnerReaching(aa,bb,pivot) <==  moreElementsReaching(aa,bb,pivot)
+   ensures recOwnerReaching(aa,bb,pivot) <==> moreElementsReaching(aa,bb,pivot)
+    {}
+
+
+lemma OWNER_REACHING2(aa : Owner, bb : Owner, pivot : Object)
+  requires forall a <- aa :: a.Ready()
+  requires forall b <- bb :: b.Ready()
+  requires pivot.Ready()
+   ensures recOwnerReaching(aa,bb,pivot)  ==> supersetReaching(aa,bb,pivot)
+   ensures recOwnerReaching(aa,bb,pivot) <==  supersetReaching(aa,bb,pivot)
+   ensures recOwnerReaching(aa,bb,pivot) <==> supersetReaching(aa,bb,pivot)
+    {}
+
+lemma OWNER_REACHING3(aa : Owner, bb : Owner, pivot : Object)
   requires forall a <- aa :: a.Ready()
   requires forall b <- bb :: b.Ready()
   requires pivot.Ready()
@@ -249,13 +476,11 @@ lemma OWNER_REACHING1(aa : Owner, bb : Owner, pivot : Object)
    ensures flatten(bb) >= collectOwnerReaching(bb,pivot)
     {}
 
-lemma OWNER_REACHING2(aa : Owner, bb : Owner, pivot : Object)
+lemma OWNER_REACHING4(aa : Owner, bb : Owner, pivot : Object)
   requires forall a <- aa :: a.Ready()
   requires forall b <- bb :: b.Ready()
   requires pivot.Ready()
   requires flatten(aa) >= flatten(bb)
- //  ensures supersetReaching(aa,bb,pivot)
- //  ensures moreElementsReaching(aa,bb,pivot)
     {
       assert forall b <- flatten(bb) :: b in flatten(aa);
       assert forall b <- collectOwnerReaching(bb,pivot) :: b in flatten(aa);
@@ -1604,3 +1829,92 @@ lemma COLLECT_REACHING1(b : Object, pivot : Object)
 // //   assert rv0 >= rv1;
 // //   assert collectOwnerReaching(soup0,pivot)     >= collectOwnerReaching(soup1,pivot);
 // // }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+lemma CLONING_PRESERVES_INSIDE2(k : Object, v : Object, l : Object, w : Object, m : Klon)
+  requires k.Ready()
+  requires v.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(k)
+  requires v == m.m[k]
+  requires klonLine(k,v,m)
+
+  requires l.Ready()
+  requires w.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(l)
+  requires w == m.m[l]
+  requires klonLine(l,w,m)
+
+  requires inside(k,l) <==> inside(v,w)
+  requires strictlyInside(k,l) <==> strictlyInside(v,w)
+  { }
+
+
+lemma CLONING_PRESERVES_OWNERSHIP2(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  //given recOwnerReaching(oo,ob,m.o), ensure recOwnerReaching(co,cb,m.c)
+
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
+
+  //requires recOwnerReaching(oo,ob,m.o)
+  //requires flatten(oo) >= flatten(ob)
+    requires moreElementsReaching(oo,ob,m.o)
+//    requires supersetReaching(oo,ob,m.o)
+
+
+  requires co == mapThruKlon(oo,m)
+  requires cb == mapThruKlon(ob,m)
+
+ // ensures recOwnerReaching(co,cb,m.c)
+ //ensures flatten(co) >= flatten(cb)
+  ensures moreElementsReaching(co,cb,m.c)
+ // ensures supersetReaching(co,cb,m.c)
+{
+assert forall b <- collectOwnerReaching(ob,m.o)
+  ensures (b in collectOwnerReaching(oo,m.o))
+   { };
+
+forall b <- collectOwnerReaching(cb,m.c)
+  ensures (b in collectOwnerReaching(co,m.c)
+    { }
+}
