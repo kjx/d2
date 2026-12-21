@@ -472,11 +472,30 @@ lemma OWNER_REACHING3(aa : Owner, bb : Owner, pivot : Object)
   requires forall a <- aa :: a.Ready()
   requires forall b <- bb :: b.Ready()
   requires pivot.Ready()
+   ensures recOwnerReaching(aa,bb,pivot)  ==> moreFlattenThanMandelsong(aa,bb,pivot)
+   ensures recOwnerReaching(aa,bb,pivot) <==  moreFlattenThanMandelsong(aa,bb,pivot)
+   ensures recOwnerReaching(aa,bb,pivot) <==> moreFlattenThanMandelsong(aa,bb,pivot)
+    {}
+
+
+lemma OWNER_REACHING4(aa : Owner, bb : Owner, pivot : Object)
+  requires forall a <- aa :: a.Ready()
+  requires forall b <- bb :: b.Ready()
+  requires pivot.Ready()
+   ensures moreElementsReaching(aa,bb,pivot)  ==> moreFlattenThanMandelsong(aa,bb,pivot)
+   ensures moreElementsReaching(aa,bb,pivot) <==  moreFlattenThanMandelsong(aa,bb,pivot)
+   ensures moreElementsReaching(aa,bb,pivot) <==> moreFlattenThanMandelsong(aa,bb,pivot)
+    {}
+
+lemma OWNER_REACHING7(aa : Owner, bb : Owner, pivot : Object)
+  requires forall a <- aa :: a.Ready()
+  requires forall b <- bb :: b.Ready()
+  requires pivot.Ready()
    ensures flatten(aa) >= collectOwnerReaching(aa,pivot)
    ensures flatten(bb) >= collectOwnerReaching(bb,pivot)
     {}
 
-lemma OWNER_REACHING4(aa : Owner, bb : Owner, pivot : Object)
+lemma OWNER_REACHING8(aa : Owner, bb : Owner, pivot : Object)
   requires forall a <- aa :: a.Ready()
   requires forall b <- bb :: b.Ready()
   requires pivot.Ready()
@@ -486,9 +505,25 @@ lemma OWNER_REACHING4(aa : Owner, bb : Owner, pivot : Object)
       assert forall b <- collectOwnerReaching(bb,pivot) :: b in flatten(aa);
     }
 
+lemma OWNER_REACHING9(aa : Owner, bb : Owner, pivot : Object)
+  requires forall a <- aa :: a.Ready()
+  requires forall b <- bb :: b.Ready()
+  requires pivot.Ready()
+  requires moreElementsReaching(aa,bb,pivot)
+    {
+      assert forall b <- flatten(bb) :: b in flatten(aa);
+      assert forall b <- collectOwnerReaching(bb,pivot) :: b in flatten(aa);
+    }
+
+predicate moreFlattenThanMandelsong(aa : Owner, bb : Owner, pivot : Object)
+  requires forall a <- aa :: a.Ready()
+  requires forall b <- bb :: b.Ready()
+  requires pivot.Ready()
+    { forall b <- collectOwnerReaching(bb,pivot) :: exists a <- aa :: inside(a,b) }
+
+
  /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 function collectOwnerReaching(soup : Owner, pivot : Object) : (rv : set<Object>)
 ///gets all owners - inside & outsidem, including the pivot but excluding any owners reachable ONLY through the pivot.
    decreases allAMFOs(soup), 5
@@ -1898,23 +1933,28 @@ lemma CLONING_PRESERVES_OWNERSHIP2(oo : Owner, ob : Owner, co : Owner, cb : Owne
 
   //requires recOwnerReaching(oo,ob,m.o)
   //requires flatten(oo) >= flatten(ob)
-    requires moreElementsReaching(oo,ob,m.o)
+//    requires moreElementsReaching(oo,ob,m.o)
 //    requires supersetReaching(oo,ob,m.o)
 
+requires moreFlattenThanMandelsong(oo,ob,m.o)
 
   requires co == mapThruKlon(oo,m)
   requires cb == mapThruKlon(ob,m)
 
  // ensures recOwnerReaching(co,cb,m.c)
  //ensures flatten(co) >= flatten(cb)
-  ensures moreElementsReaching(co,cb,m.c)
- // ensures supersetReaching(co,cb,m.c)
+//  requires forall b <- flatten(ob) :: exists a <- flatten(oo) :: inside(a,b)
+//   ensures forall b <- flatten(cb) :: exists a <- flatten(co) :: inside(a,b)
+ensures moreFlattenThanMandelsong(co,cb,m.c)
 {
-assert forall b <- collectOwnerReaching(ob,m.o)
-  ensures (b in collectOwnerReaching(oo,m.o))
-   { };
+  assert forall b <- collectOwnerReaching(ob,m.o) :: exists a <- oo :: inside(a,b);
 
-forall b <- collectOwnerReaching(cb,m.c)
-  ensures (b in collectOwnerReaching(co,m.c)
-    { }
+  forall b <- collectOwnerReaching(ob,m.o) {
+     assert exists a <- oo :: inside(a,b);
+     var a :| (a in oo) && inside(a,b);
+     CLONING_PRESERVES_INSIDE2(b,a,m.m[b],m.m[a],m);
+     assert exists a <- co :: inside(a,m.m[b]);
+  }
+
+  assert forall b <- collectOwnerReaching(cb,m.o) :: exists a <- co :: inside(a,b);
 }
