@@ -63,6 +63,8 @@ lemma STUUUPID(k : Object, v : Object, m : Klon)
   requires m.objectInKlon(m.o)
   {
 
+//  KLON_IDENTITY(k,v,m);
+
   if (k == m.o)
     {
                         //            && (k != v)
@@ -87,13 +89,6 @@ lemma STUUUPID(k : Object, v : Object, m : Klon)
     STRICTLY_COME_INSIDE(k,m.o);
     assert strictlyInside(k, m.o);
 
-//           assert k != m.o;
-//           && (k != v)
-//           && (v.bound == mapThruKlon(k.bound, m))
-//           && (v.owner == mapThruKlon(k.owner, m))
-//         ));
-//
-
   }
 
 
@@ -105,6 +100,7 @@ lemma STXXXPID(k : Object, v : Object, m : Klon)
   requires m.ownersInKlon(k)
   requires m.objectInKlon(m.o)
   {
+  KLON_IDENTITY(k,v,m);
 
   assert (if (k == m.o) then (
                            && (k != v)
@@ -116,8 +112,9 @@ lemma STXXXPID(k : Object, v : Object, m : Klon)
                           assert k != m.o;
                           k == v
      ) else (
-          assert strictlyInside(k, m.o);
           assert k != m.o;
+          STRICTLY_COME_INSIDE(k,m.o);
+          assert strictlyInside(k, m.o);
           && (k != v)
           && (v.bound == mapThruKlon(k.bound, m))
           && (v.owner == mapThruKlon(k.owner, m))
