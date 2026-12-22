@@ -1,57 +1,58 @@
 include "Klon-KlonLine.dfy"
 
-lemma KLON_IDENTITY(k : Object, v : Object, m : Klon)
-  requires k.Ready()
-  requires v.Ready()
-  requires klonCalid(m)
-  requires klonIdentity(k,v,m)
-  requires m.ownersInKlon(k)
-  requires m.objectInKlon(m.o)
-
-  ensures (k == m.o) ==> (k != v)
-  ensures (k == m.o) ==> (v == m.c)
-  ensures (k == m.o) ==> (v.owner == m.clowner)
-  ensures (k == m.o) ==> (v.bound == m.clbound)
-
-  ensures (outside(k, m.o)) ==> (k != m.o)
-  ensures (outside(k, m.o)) ==> (k == v)
-
-  ensures (strictlyInside(k, m.o)) ==> (k != m.o)
-  ensures (strictlyInside(k, m.o)) ==> (k != v)
-  ensures (strictlyInside(k, m.o)) ==> (v.bound == mapThruKlon(k.bound, m))
-  ensures (strictlyInside(k, m.o)) ==> (v.owner == mapThruKlon(k.owner, m))
-
-  {
-    if (k == m.o)
-        {
-        assert (k != v);
-        assert (v == m.c);
-        assert (v.owner == m.clowner);
-        assert (v.bound == m.clbound);
-
-        return;
-        }
-
-    assert k != m.o;
-
-    if (outside(k, m.o))
-        {
-        assert k != m.o;
-        assert k == v;
-
-        return;
-        }
-
-    assert k != m.o;
-    assert not( outside(k, m.o) );
-    STRICTLY_COME_INSIDE(k,m.o);
-    assert strictlyInside(k, m.o);
-
-    assert k != m.o;
-    assert (k != v);
-    assert (v.bound == mapThruKlon(k.bound, m));
-    assert (v.owner == mapThruKlon(k.owner, m));
-  }
+//moved to Klon-KlonLine.dfy
+// lemma KLON_IDENTITY(k : Object, v : Object, m : Klon)
+//   requires k.Ready()
+//   requires v.Ready()
+//   requires klonCalid(m)
+//   requires klonIdentity(k,v,m)
+//   requires m.ownersInKlon(k)
+//   requires m.objectInKlon(m.o)
+//
+//   ensures (k == m.o) ==> (k != v)
+//   ensures (k == m.o) ==> (v == m.c)
+//   ensures (k == m.o) ==> (v.owner == m.clowner)
+//   ensures (k == m.o) ==> (v.bound == m.clbound)
+//
+//   ensures (outside(k, m.o)) ==> (k != m.o)
+//   ensures (outside(k, m.o)) ==> (k == v)
+//
+//   ensures (strictlyInside(k, m.o)) ==> (k != m.o)
+//   ensures (strictlyInside(k, m.o)) ==> (k != v)
+//   ensures (strictlyInside(k, m.o)) ==> (v.bound == mapThruKlon(k.bound, m))
+//   ensures (strictlyInside(k, m.o)) ==> (v.owner == mapThruKlon(k.owner, m))
+//
+//   {
+//     if (k == m.o)
+//         {
+//         assert (k != v);
+//         assert (v == m.c);
+//         assert (v.owner == m.clowner);
+//         assert (v.bound == m.clbound);
+//
+//         return;
+//         }
+//
+//     assert k != m.o;
+//
+//     if (outside(k, m.o))
+//         {
+//         assert k != m.o;
+//         assert k == v;
+//
+//         return;
+//         }
+//
+//     assert k != m.o;
+//     assert not( outside(k, m.o) );
+//     STRICTLY_COME_INSIDE(k,m.o);
+//     assert strictlyInside(k, m.o);
+//
+//     assert k != m.o;
+//     assert (k != v);
+//     assert (v.bound == mapThruKlon(k.bound, m));
+//     assert (v.owner == mapThruKlon(k.owner, m));
+//   }
 
 
 lemma STUUUPID(k : Object, v : Object, m : Klon)
