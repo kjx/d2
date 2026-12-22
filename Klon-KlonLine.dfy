@@ -191,9 +191,8 @@ predicate klonIdentity(k : Object, v : Object, m : Klon) : (r : bool)
                            && (v == m.c)
                            && (v.owner == m.clowner)
                            && (v.bound == m.clbound)
-
-                         ) else if (outside(k, m.o) )
-      then (
+      )
+      else if (outside(k, m.o) ) then (
                           assert k != m.o;
                           k == v
      ) else (

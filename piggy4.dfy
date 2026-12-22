@@ -349,8 +349,8 @@ lemma CLONING_PRESERVES_INSIDE(k : Object, v : Object, l : Object, w : Object, m
    ensures w.owner == mapThruKlon(l.owner,m)
    ensures w.bound == mapThruKlon(l.bound,m)
 
-  requires inside(k,l) <==> inside(v,w)
-  requires strictlyInside(k,l) <==> strictlyInside(v,w)
+  ensures inside(k,l) <==> inside(v,w)
+  ensures strictlyInside(k,l) <==> strictlyInside(v,w)
   {
     CLONING_PRESERVES_IDENTITY(k,v,m);
     assert strictlyInside(k,m.o);
@@ -1914,12 +1914,77 @@ lemma CLONING_PRESERVES_INSIDE2(k : Object, v : Object, l : Object, w : Object, 
   requires w == m.m[l]
   requires klonLine(l,w,m)
 
-  requires inside(k,l) <==> inside(v,w)
-  requires strictlyInside(k,l) <==> strictlyInside(v,w)
+
+
+  ensures inside(k,l) <==> inside(v,w)
+  ensures strictlyInside(k,l) <==> strictlyInside(v,w)
   { }
 
 
-lemma CLONING_PRESERVES_OWNERSHIP2(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+lemma CLONING_PRESERVES_OWNERSHIP0(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  //given recOwnerReaching(oo,ob,m.o), ensure recOwnerReaching(co,cb,m.c)
+
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
+
+  //requires recOwnerReaching(oo,ob,m.o)
+requires flatten(oo) >= flatten(ob)
+//    requires moreElementsReaching(oo,ob,m.o)
+//    requires supersetReaching(oo,ob,m.o)
+
+//requires moreFlattenThanMandelsong(oo,ob,m.o)
+
+  requires co == mapThruKlon(oo,m)
+  requires cb == mapThruKlon(ob,m)
+
+ // ensures recOwnerReaching(co,cb,m.c)
+ensures flatten(co) >= flatten(cb)
+//  requires forall b <- flatten(ob) :: exists a <- flatten(oo) :: inside(a,b)
+//   ensures forall b <- flatten(cb) :: exists a <- flatten(co) :: inside(a,b)
+// ensures moreFlattenThanMandelsong(co,cb,m.c)
+{
+  assert forall b <- collectOwnerReaching(ob,m.o) :: exists a <- oo :: inside(a,b);
+
+  forall b <- collectOwnerReaching(ob,m.o)
+    ensures (exists a <- oo :: inside(a,b) && inside(m.m[a],m.m[b]))
+  {
+
+    if (b == m.o)
+      {
+          //do something magic!
+            assume  (exists a <- oo :: inside(a,b) && inside(m.m[a],m.m[b]));
+      }
+     else if (outside(b, m.o)) {
+            assert b != m.o;
+            assert b == m.m[b];
+            assert  (exists a <- oo :: inside(a,b) && inside(m.m[a],m.m[b]));
+     } else {
+     assert strictlyInside(b,m.o);
+           assert exists a <- oo :: inside(a,b);
+           var a :| (a in oo) && inside(a,b);
+           CLONING_PRESERVES_INSIDE(b,m.m[b],a,m.m[a],m);
+           assert exists a <- co :: inside(a,m.m[b]);
+     }
+  }
+
+  assert forall b <- collectOwnerReaching(cb,m.o) :: exists a <- co :: inside(a,b);
+}
+
+
+
+
+
+
+
+
+
+lemma CLONING_PRESERVES_OWNERSHIP3(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
   //given recOwnerReaching(oo,ob,m.o), ensure recOwnerReaching(co,cb,m.c)
 
   requires AllReady(flatten(oo))
@@ -1936,7 +2001,7 @@ lemma CLONING_PRESERVES_OWNERSHIP2(oo : Owner, ob : Owner, co : Owner, cb : Owne
 //    requires moreElementsReaching(oo,ob,m.o)
 //    requires supersetReaching(oo,ob,m.o)
 
-requires moreFlattenThanMandelsong(oo,ob,m.o)
+requires forall b <- flatten(ob) :: exists a <- oo :: inside(a,b)
 
   requires co == mapThruKlon(oo,m)
   requires cb == mapThruKlon(ob,m)
@@ -1945,16 +2010,213 @@ requires moreFlattenThanMandelsong(oo,ob,m.o)
  //ensures flatten(co) >= flatten(cb)
 //  requires forall b <- flatten(ob) :: exists a <- flatten(oo) :: inside(a,b)
 //   ensures forall b <- flatten(cb) :: exists a <- flatten(co) :: inside(a,b)
-ensures moreFlattenThanMandelsong(co,cb,m.c)
+ensures forall b <- flatten(cb) :: exists a <- co :: inside(a,b)
 {
-  assert forall b <- collectOwnerReaching(ob,m.o) :: exists a <- oo :: inside(a,b);
+  assert forall b <- flatten(ob) :: exists a <- oo :: inside(a,b);
 
-  forall b <- collectOwnerReaching(ob,m.o) {
-     assert exists a <- oo :: inside(a,b);
-     var a :| (a in oo) && inside(a,b);
+  forall b <- flatten(ob) {
+ //    assert exists a <- oo :: inside(a,b);
+  //   var a :| (a in oo) && inside(a,b);
+  var a := m.m[b];
      CLONING_PRESERVES_INSIDE2(b,a,m.m[b],m.m[a],m);
      assert exists a <- co :: inside(a,m.m[b]);
   }
 
-  assert forall b <- collectOwnerReaching(cb,m.o) :: exists a <- co :: inside(a,b);
+  assert forall b <- flatten(cb) :: exists a <- co :: inside(a,b);
 }
+
+
+
+
+lemma GUTTER0(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
+
+  requires (forall b <- flatten(ob) :: exists a <- oo :: inside(a,b))
+   ensures (flatten(oo) >= flatten(ob))
+ { }
+
+
+
+
+
+lemma GUTTER1(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
+
+  requires (flatten(oo) >= flatten(ob))
+   ensures (forall b <- flatten(ob) :: exists a <- oo :: inside(a,b))
+ {
+
+  forall b <- flatten(ob) ensures (exists a <- oo :: inside(a,b))
+    {
+      assert b in flatten(ob);
+      assert (flatten(oo) >= flatten(ob));
+      assert b in flatten(oo);
+      if (b in oo) { assert inside(b,b);  assert exists a <- oo ::  inside(a,b); }
+    }
+
+ }
+
+
+ lemma GUTTER2(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
+
+  ensures (forall b <- flatten(ob) :: exists a <- oo :: inside(a,b))
+            <==>
+           (flatten(oo) >= flatten(ob))
+ {
+   if ((forall b <- flatten(ob) :: exists a <- oo :: inside(a,b)))
+      { GUTTER0(oo, ob, co, cb, m); return; }
+
+   if (flatten(oo) >= flatten(ob))
+      { GUTTER1(oo, ob, co, cb, m); return; }
+ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+lemma CLONING_PRESERVES_OWNERSHIPX(oo : Owner, ob : Owner, co : Owner, cb : Owner, m : Klon)
+  //given recOwnerReaching(oo,ob,m.o), ensure recOwnerReaching(co,cb,m.c)
+
+  requires AllReady(flatten(oo))
+  requires AllReady(flatten(ob))
+  requires AllReady(flatten(co))
+  requires AllReady(flatten(cb))
+  requires klonCalid(m)
+  requires m.m.Keys >= flatten(oo)
+  requires m.m.Keys >= flatten(ob)
+  requires m.m.Values >= flatten(cb)
+
+  //requires recOwnerReaching(oo,ob,m.o)
+requires flatten(oo) >= flatten(ob)
+//    requires moreElementsReaching(oo,ob,m.o)
+//    requires supersetReaching(oo,ob,m.o)
+
+//requires moreFlattenThanMandelsong(oo,ob,m.o)
+
+  requires co == mapThruKlon(oo,m)
+  requires cb == mapThruKlon(ob,m)
+
+
+// ensures flatten(co) >= flatten(cb)
+
+ // ensures recOwnerReaching(co,cb,m.c)
+//  requires forall b <- flatten(ob) :: exists a <- flatten(oo) :: inside(a,b)
+//   ensures forall b <- flatten(cb) :: exists a <- flatten(co) :: inside(a,b)
+// ensures moreFlattenThanMandelsong(co,cb,m.c)
+{
+//  assert forall b <- collectOwnerReaching(ob,m.o) :: exists a <- oo :: inside(a,b);
+
+  forall b <- collectOwnerReaching(ob,m.o)
+  ensures (true)
+  //   ensures (exists a <- oo :: inside(a,b) && inside(m.m[a],m.m[b]))
+  {
+//    assert klonLine(b,m.m[b],m);
+    assert klonIdentity(b,m.m[b],m);
+
+var k := b;  var v := m.m[k];
+
+  assert (if (k == m.o) then (
+                           && (k != v)
+                           && (v == m.c)
+                           && (v.owner == m.clowner)
+                           && (v.bound == m.clbound)
+      )
+      else if (outside(k, m.o) ) then (
+                          assert k != m.o;
+                          k == v
+     ) else (
+          assert strictlyInside(k, m.o);
+          assert k != m.o;
+          && (k != v)
+          && (v.bound == mapThruKlon(k.bound, m))
+          && (v.owner == mapThruKlon(k.owner, m))
+        ));
+
+
+//     if (b == m.o)
+//       {
+// //        assert m.m[b] == m.c;
+//           //do something magic!
+// //assume  (exists a <- oo :: inside(a,b) && inside(m.m[a],m.m[b]));
+//       }
+//      else if (outside(b, m.o)) {
+// //            assert b != m.o;
+// //            assert b == m.m[b];
+//      //KJX       assert  (exists a <- oo :: inside(a,b) && inside(m.m[a],m.m[b]));
+//      } else {
+//      assert strictlyInside(b,m.o);
+//
+//           //  assert exists a <- oo :: inside(a,b);
+//           //  var a :| (a in oo) && inside(a,b);
+//           //  CLONING_PRESERVES_INSIDE(b,m.m[b],a,m.m[a],m);
+//           //  assert exists a <- co :: inside(a,m.m[b]);
+//      }
+  }
+
+//KJX  assert forall b <- collectOwnerReaching(cb,m.o) :: exists a <- co :: inside(a,b);
+}
+
+
+
+lemma STUUUPID(k : Object, v : Object, m : Klon)
+  requires k.Ready()
+  requires v.Ready()
+  requires klonCalid(m)
+  requires klonIdentity(k,v,m)
+  requires m.ownersInKlon(k)
+  requires m.objectInKlon(m.o)
+  {
+
+  assert (if (k == m.o) then (
+                           && (k != v)
+                           && (v == m.c)
+                           && (v.owner == m.clowner)
+                           && (v.bound == m.clbound)
+      )
+      else if (outside(k, m.o) ) then (
+                          assert k != m.o;
+                          k == v
+     ) else (
+          assert strictlyInside(k, m.o);
+          assert k != m.o;
+          && (k != v)
+          && (v.bound == mapThruKlon(k.bound, m))
+          && (v.owner == mapThruKlon(k.owner, m))
+        ));
+
+
+  }
