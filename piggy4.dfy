@@ -315,8 +315,6 @@ lemma CLONING_PRESERVES_IDENTITY(k : Object, v : Object, m : Klon)
    ensures v.owner == mapThruKlon(k.owner,m)
    ensures v.bound == mapThruKlon(k.bound,m)
 {
-//    assert klonReady(m);
-//    assert klonIdentity(k,v,m);
     assert strictlyInside(k,m.o);
     assert k != v;
     assert k != m.o;
@@ -324,7 +322,7 @@ lemma CLONING_PRESERVES_IDENTITY(k : Object, v : Object, m : Klon)
     assert v.bound == mapThruKlon(k.bound,m);
 }
 
-lemma CLONING_PRESERVES_INSIDE(k : Object, v : Object, l : Object, w : Object, m : Klon)
+lemma CLONING_PRESERVES_INSIDE_6II(k : Object, v : Object, l : Object, w : Object, m : Klon)
   requires k.Ready()
   requires v.Ready()
   requires klonCalid(m)
@@ -345,22 +343,36 @@ lemma CLONING_PRESERVES_INSIDE(k : Object, v : Object, l : Object, w : Object, m
   requires klonLine(l,w,m)
   requires strictlyInside(l,m.o)
 
+  requires inside(k,l)
+//  requires strictlyInside(k,l)
+
    ensures strictlyInside(w,m.c)
    ensures w.owner == mapThruKlon(l.owner,m)
    ensures w.bound == mapThruKlon(l.bound,m)
 
-  ensures inside(k,l) <==> inside(v,w)
-  ensures strictlyInside(k,l) <==> strictlyInside(v,w)
+   ensures inside(v,w)
+//   ensures strictlyInside(v,w)
   {
-    CLONING_PRESERVES_IDENTITY(k,v,m);
+    KLON_IDENTITY(k,v,m);
+//    CLONING_PRESERVES_IDENTITY(k,v,m);
     assert strictlyInside(k,m.o);
     assert v.owner == mapThruKlon(k.owner,m);
     assert v.bound == mapThruKlon(k.bound,m);
-    CLONING_PRESERVES_IDENTITY(l,w,m);
+
+    KLON_IDENTITY(l,w,m);
+//    CLONING_PRESERVES_IDENTITY(l,w,m);
     assert strictlyInside(l,m.o);
     assert w.owner == mapThruKlon(l.owner,m);
     assert w.bound == mapThruKlon(l.bound,m);
+
+    assert inside(k,l);
+    assert fromPartToWholeWithoutTheTroll(k,l,m.o);
+    assert fromPartToWholeWithoutTheTroll(v,w,m.o);
+    assert inside(v,w);
   }
+
+
+
 
 lemma RORO(oo : Owner, o : Object, ooo : Owner,
            co : Owner, c : Object, oco : Owner, m : Klon)
@@ -1899,7 +1911,7 @@ lemma COLLECT_REACHING1(b : Object, pivot : Object)
 
 
 
-lemma CLONING_PRESERVES_INSIDE2(k : Object, v : Object, l : Object, w : Object, m : Klon)
+lemma CLONING_PRESERVES_INSIDE(k : Object, v : Object, l : Object, w : Object, m : Klon)
   requires k.Ready()
   requires v.Ready()
   requires klonCalid(m)
@@ -2018,7 +2030,7 @@ ensures forall b <- flatten(cb) :: exists a <- co :: inside(a,b)
  //    assert exists a <- oo :: inside(a,b);
   //   var a :| (a in oo) && inside(a,b);
   var a := m.m[b];
-     CLONING_PRESERVES_INSIDE2(b,a,m.m[b],m.m[a],m);
+     CLONING_PRESERVES_INSIDE(b,a,m.m[b],m.m[a],m);
      assert exists a <- co :: inside(a,m.m[b]);
   }
 
@@ -2159,8 +2171,9 @@ var k := b;  var v := m.m[k];
                           assert k != m.o;
                           k == v
      ) else (
-          assert strictlyInside(k, m.o);
+          STRICTLY_COME_INSIDE(k, m.o);
           assert k != m.o;
+          assert strictlyInside(k, m.o);
           && (k != v)
           && (v.bound == mapThruKlon(k.bound, m))
           && (v.owner == mapThruKlon(k.owner, m))
@@ -2211,8 +2224,9 @@ lemma STUUUPID(k : Object, v : Object, m : Klon)
                           assert k != m.o;
                           k == v
      ) else (
-          assert strictlyInside(k, m.o);
           assert k != m.o;
+          STRICTLY_COME_INSIDE(k,m.o);
+          assert strictlyInside(k, m.o);
           && (k != v)
           && (v.bound == mapThruKlon(k.bound, m))
           && (v.owner == mapThruKlon(k.owner, m))
