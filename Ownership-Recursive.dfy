@@ -686,44 +686,44 @@ lemma TRIP_TRAP_TROP(part : Object, whole : Object, troll : Object)
    ensures fromPartToWholeWithoutTheTroll(part,whole,troll)  ==> inside(part,whole)
    ensures not(inside(part,whole)) ==> not(fromPartToWholeWithoutTheTroll(part,whole,troll))
    {}
-
-lemma {:verify false} XXXXThreeBillyGoatsGruff(part : Object, whole : Object, troll : Object)
-   //what was this trying to do???
-   decreases part.AMFO
-    requires inside(part,whole)
-    requires whole != troll
-    requires part != troll
- //   requires strictlyInside(whole,troll) || not(inside(troll,whole)) ////TROLLHOLE
-    //  ensures strictlyInside(whole,troll) ==> strictlyInside(troll, whole)  ////TROLLHOLE
-    //  ensures not(inside(troll,whole)) ==> not(inside(troll,part))  ////TROLLHOLE
-    //  ensures strictlyInside(part,troll) ||  not(inside(troll,part))   ////TROLLHOLE
-     ensures part != troll
-     ensures fromPartToWholeWithoutTheTroll(part,whole,troll)
-{
-  assume part.Ready();
-  assume whole.Ready();
-  assume troll.Ready();
-
-  assert part != troll;
-  assert whole != troll;
-  if (part == whole) { return; }
-
-assert fromPartToWholeWithoutTheTroll(part, whole, troll);
-ThereIsALightThatNeverGoesOut(part,whole);
-assert exists x <- part.owner :: fromPartToWholeWithoutTheTroll(x, whole, troll);
-
-
-  if (exists x <- part.owner :: fromPartToWholeWithoutTheTroll(x, whole, troll))
-    {
-      var x :| (x in part.owner) && fromPartToWholeWithoutTheTroll(x, whole, troll);
-      assert fromPartToWholeWithoutTheTroll(x, whole, troll);
-      if (x == whole) { return; }
-      XXXXThreeBillyGoatsGruff(x,whole,troll);  return;
-    }
-
-  assert {:contradiction} false;
-
-}
+//
+// lemma {:verify false} XXXXThreeBillyGoatsGruff(part : Object, whole : Object, troll : Object)
+//    //what was this trying to do???
+//    decreases part.AMFO
+//     requires inside(part,whole)
+//     requires whole != troll
+//     requires part != troll
+//  //   requires strictlyInside(whole,troll) || not(inside(troll,whole)) ////TROLLHOLE
+//     //  ensures strictlyInside(whole,troll) ==> strictlyInside(troll, whole)  ////TROLLHOLE
+//     //  ensures not(inside(troll,whole)) ==> not(inside(troll,part))  ////TROLLHOLE
+//     //  ensures strictlyInside(part,troll) ||  not(inside(troll,part))   ////TROLLHOLE
+//      ensures part != troll
+//      ensures fromPartToWholeWithoutTheTroll(part,whole,troll)
+// {
+//   assume part.Ready();
+//   assume whole.Ready();
+//   assume troll.Ready();
+//
+//   assert part != troll;
+//   assert whole != troll;
+//   if (part == whole) { return; }
+//
+// assert fromPartToWholeWithoutTheTroll(part, whole, troll);
+// ThereIsALightThatNeverGoesOut(part,whole);
+// assert exists x <- part.owner :: fromPartToWholeWithoutTheTroll(x, whole, troll);
+//
+//
+//   if (exists x <- part.owner :: fromPartToWholeWithoutTheTroll(x, whole, troll))
+//     {
+//       var x :| (x in part.owner) && fromPartToWholeWithoutTheTroll(x, whole, troll);
+//       assert fromPartToWholeWithoutTheTroll(x, whole, troll);
+//       if (x == whole) { return; }
+//       XXXXThreeBillyGoatsGruff(x,whole,troll);  return;
+//     }
+//
+//   assert {:contradiction} false;
+//
+// }
 
 
 lemma {:timeLimit 30} ThereIsALightThatNeverGoesOut(part : Object, whole : Object)

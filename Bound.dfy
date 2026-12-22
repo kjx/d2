@@ -403,55 +403,55 @@ lemma TransitiveBounds(part : Object,  whole : Object)
 
 }
 
-lemma {:verify false} OLD_TransitiveBounds(part : Object,  whole : Object)
- /// warning - this reqhires SingleOwnership ie is BAD
- decreases part.AMFO
-  requires part.Ready() && whole.Ready()
-  requires inside(part,whole)
-  requires SingleOwnership(part)
-   ensures SingleOwnership(whole)
-   ensures boundsOK(part.owner, part.bound)
-   // ensures part.AMFB <= whole.AMFB //contravariuant
-   // ensures (whole.AMFO > {}) ==> (part.AMFB) <= (whole.AMFB) //contravariuant
-  ensures forall o <- whole.owner ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(whole.bound)))
-  {
-     InsideRecInside2(part, whole);
-     assert boundsOK(part.owner, part.bound);
-       assert (flatten(part.owner) >= flatten(part.bound));
-       assert (forall o <- part.owner ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(part.bound))));
-
-    if  ((part == whole) || (whole in part.owner)) { return; }
-
-assert part.AMFO > {};
-
-    assert (exists x <- part.owner :: recInside(x,whole));
-
-    var next :| ((next in part.owner) && recInside(next,whole));
-    InsideRecInside1(next, whole);
-assert next in part.owner;
-assert SingleOwnership(part);
-assert |part.owner| == 1;
-LemmaIsSingleton(part.owner);
-assert forall x <- part.owner :: x == next;
-assert (part.owner == {next}); //SingleOwnership
-assert (forall o <- part.owner ::((o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(part.bound))));
-
-//// //// //// //// //// //// //// //// //// //// //// //// //// //// //// //// ////
-    assert next.Ready();
-    assert boundsOK(next.owner, next.bound);
-
-    assert (flatten(next.owner) >= flatten(next.bound));
-    assert (flatten(part.owner) >= flatten(part.bound));
-
-    assert (forall o <- next.owner ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(next.bound))));
-//  {
-//   && (flatten(oo) >= flatten(mb))
-//   && (forall o <- oo ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(mb))))
-//   }
-//// //// //// //// //// //// //// //// //// //// //// //// //// //// //// //// ////
-
-   TransitiveBounds(next,whole);
-}
+// lemma {:verify false} OLD_TransitiveBounds(part : Object,  whole : Object)
+//  /// warning - this reqhires SingleOwnership ie is BAD
+//  decreases part.AMFO
+//   requires part.Ready() && whole.Ready()
+//   requires inside(part,whole)
+//   requires SingleOwnership(part)
+//    ensures SingleOwnership(whole)
+//    ensures boundsOK(part.owner, part.bound)
+//    // ensures part.AMFB <= whole.AMFB //contravariuant
+//    // ensures (whole.AMFO > {}) ==> (part.AMFB) <= (whole.AMFB) //contravariuant
+//   ensures forall o <- whole.owner ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(whole.bound)))
+//   {
+//      InsideRecInside2(part, whole);
+//      assert boundsOK(part.owner, part.bound);
+//        assert (flatten(part.owner) >= flatten(part.bound));
+//        assert (forall o <- part.owner ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(part.bound))));
+//
+//     if  ((part == whole) || (whole in part.owner)) { return; }
+//
+// assert part.AMFO > {};
+//
+//     assert (exists x <- part.owner :: recInside(x,whole));
+//
+//     var next :| ((next in part.owner) && recInside(next,whole));
+//     InsideRecInside1(next, whole);
+// assert next in part.owner;
+// assert SingleOwnership(part);
+// assert |part.owner| == 1;
+// LemmaIsSingleton(part.owner);
+// assert forall x <- part.owner :: x == next;
+// assert (part.owner == {next}); //SingleOwnership
+// assert (forall o <- part.owner ::((o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(part.bound))));
+//
+// //// //// //// //// //// //// //// //// //// //// //// //// //// //// //// //// ////
+//     assert next.Ready();
+//     assert boundsOK(next.owner, next.bound);
+//
+//     assert (flatten(next.owner) >= flatten(next.bound));
+//     assert (flatten(part.owner) >= flatten(part.bound));
+//
+//     assert (forall o <- next.owner ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(next.bound))));
+// //  {
+// //   && (flatten(oo) >= flatten(mb))
+// //   && (forall o <- oo ::( (o.AMFX > {}) ==> ((o.AMFB+{o}) >= flatten(mb))))
+// //   }
+// //// //// //// //// //// //// //// //// //// //// //// //// //// //// //// //// ////
+//
+//    TransitiveBounds(next,whole);
+// }
 
 
 lemma OneIsOne(n : Object, nn : set<Object>)
@@ -536,30 +536,30 @@ predicate SingleOwnership(o : Object)
 
 
 
-
-lemma {:verify false} miore (oo : Owner, mb : Owner, m : Klon)
- //what is this?  FUCKED IF I KNOW.  scheduled fotr deletion?
-  requires klonReady(m)
-  requires klonCalid(m)
-  requires oo <= m.m.Keys
-  requires mb <= m.m.Keys
-  requires boundsOK(oo, mb)
-  requires flatten(oo) > m.o.AMFO
-  requires flatten(mb) > m.o.AMFO
-//   ensures boundsOK(mapThruKlon(oo,m), mapThruKlon(mb,m))
- {
-  assert (flatten(oo) >= flatten(mb));
-  assert (forall o <- oo :: flatten(o.ownerBound()) >= flatten(mb));
-
-  var ro := mapThruKlon(oo, m);
-  var rb := mapThruKlon(mb, m);
-
-var fro := flatten(ro);
-
-var orf :=  mapThruKlon((flatten(oo) - m.o.AMFO), m) + m.c.AMFO;
-
-// assert fro == orf;
-
-  // assert (flatten(ro) >= flatten(rb));
-  // assert (forall o <- ro :: flatten(o.ownerBound()) >= flatten(rb));
- }
+//
+// lemma {:verify false} miore (oo : Owner, mb : Owner, m : Klon)
+//  //what is this?  FUCKED IF I KNOW.  scheduled fotr deletion?
+//   requires klonReady(m)
+//   requires klonCalid(m)
+//   requires oo <= m.m.Keys
+//   requires mb <= m.m.Keys
+//   requires boundsOK(oo, mb)
+//   requires flatten(oo) > m.o.AMFO
+//   requires flatten(mb) > m.o.AMFO
+// //   ensures boundsOK(mapThruKlon(oo,m), mapThruKlon(mb,m))
+//  {
+//   assert (flatten(oo) >= flatten(mb));
+//   assert (forall o <- oo :: flatten(o.ownerBound()) >= flatten(mb));
+//
+//   var ro := mapThruKlon(oo, m);
+//   var rb := mapThruKlon(mb, m);
+//
+// var fro := flatten(ro);
+//
+// var orf :=  mapThruKlon((flatten(oo) - m.o.AMFO), m) + m.c.AMFO;
+//
+// // assert fro == orf;
+//
+//   // assert (flatten(ro) >= flatten(rb));
+//   // assert (forall o <- ro :: flatten(o.ownerBound()) >= flatten(rb));
+//  }

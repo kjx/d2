@@ -307,352 +307,352 @@ lemma FORALL_SINGLETON( v : Object, vs : Owner )
   requires vs == {v}
    ensures forall x : Object <- vs :: x == v
 {}
-
-  function {:verify false} OLDCalidKV(k : Object, v : Object) : (mK : Klon)
-    //givne a Calid Klon, add in k:=v to the mapping and get a  Calid result.
-    //the heart of the heart of the klon
-
-    requires CKV_preconditions(k,v)
-    requires CalidLineKV(k,v)    requires CLKV: CalidLineKV(k,v)
-
-     ensures mK == klonKV(this, k, v)
-     ensures mK.from(this)
-
-     ensures mK.HeapContextReady()
-     ensures mK.ValuesContextReady()
-     ensures mK.m.Keys <= mK.oHeap
-     // ensures  unchanged(oHeap`fieldModes)
-     // ensures  unchanged(m.Values`fieldModes)
-     ensures forall z <- m.Keys :: m[z].fieldModes == mK.m[z].fieldModes
-
-     ensures mK.Calid()
-     ensures mK.SuperCalidFragilistic()
-
-     reads oHeap, m.Values, k, v
-     reads m.Keys, m.Values
-  {
-       assert CKV_preconditions(k,v);
-    // assert CKV_preconditions(k,v);
-    //
-    //----------------------------------------------------------------------
-    //
-    // assert SuperCalidFragilistic();
-    // assert k.Ready();
-    // assert ownersInKlon(k);
-    // assert o.Ready();
-    // assert objectInKlon(o);
-    // assert CalidCanKey(k);
-    // assert k !in m.Keys;
-    // assert v !in m.Values;
-    // assert HeapContextReady();
-    // assert ValuesContextReady();
-    // assert Calid();
-    // assert k in oHeap;
-    // assert (v.Ready() && v.Context(hns({v})));
-    // assert this.m.Keys <= this.oHeap;
-    // assert klonVMapOK(m);
-    // assert klonCanKV(this, k, v);
-    // assert CalidLineKV(k,v);
-    //
-    //
-    //     requires SuperCalidFragilistic()
-    //
-    //     requires k.Ready() //&& k.Valid() // should context go in here too? probasbly?
-    //     requires ownersInKlon(k)   //be nice to get rid of this...
-    //     requires o.Ready() //&& o.Valid()
-    //     requires objectInKlon(o)
-    //
-    //     requires CalidCanKey(k)
-    //
-    //     requires k !in m.Keys
-    //     requires v !in m.Values
-    //
-    //     // requires HeapContextReady()
-    //     // requires ValuesContextReady()
-    //     // requires Calid()
-    //
-    //     requires k in oHeap
-    //     requires (v.Ready() && v.Context(hns({v})))
-    //
-    //     requires this.m.Keys <= this.oHeap
-    //
-    //     requires klonVMapOK(m)
-    //     requires klonCanKV(this, k, v)
-    //
-    //     requires CalidLineKV(k,v)
-    //
-    //----------------------------------------------------------------------
 //
+//   function {:verify false} OLDCalidKV(k : Object, v : Object) : (mK : Klon)
+//     //givne a Calid Klon, add in k:=v to the mapping and get a  Calid result.
+//     //the heart of the heart of the klon
 //
-//     assert preCalid();
-//     assert preCalid2();
-//     assert && (c_amfx <= oHeap);
+//     requires CKV_preconditions(k,v)
+//     requires CalidLineKV(k,v)    requires CLKV: CalidLineKV(k,v)
 //
-//     assert HeapContextReady();
+//      ensures mK == klonKV(this, k, v)
+//      ensures mK.from(this)
 //
-//     assert forall x <- m.Keys :: (x.Ready() && objectInKlon(x))
-//       by { assert SuperCalidFragilistic(); }        // SuperCalidGetsAllOwnersInKlon();\\
+//      ensures mK.HeapContextReady()
+//      ensures mK.ValuesContextReady()
+//      ensures mK.m.Keys <= mK.oHeap
+//      // ensures  unchanged(oHeap`fieldModes)
+//      // ensures  unchanged(m.Values`fieldModes)
+//      ensures forall z <- m.Keys :: m[z].fieldModes == mK.m[z].fieldModes
 //
-//     assert ValuesContextReady();
-//     assert AllLinesCalid();
+//      ensures mK.Calid()
+//      ensures mK.SuperCalidFragilistic()
 //
-//
-//     //use kalidLineKV rather than checkOwnershipOfClone(k, m[k], this);
-//     //assert forall k <- m.Keys :: checkOwnershipOfClone(k, m[k], this);
-//
-  (
-     var mK := klonKV(this, k, v);
-     assert mK.m[k] == v;
-
-     assert mK.m.Keys            == m.Keys+{k};
-     assert mKmVmVv: mK.m.Values == m.Values+{v};
-     assert          mK.m.Values == m.Values+{v};
-     assert mK.from(this);
-
-     assert hns({v}) == mK.hns({});
-     assert v.Context(hns({v})) by { assert CKV_preconditions(k,v); }
-     assert v.Context(mK.hns({}));
-
-     forall x <- mK.m.Keys ensures {:contradiction} (mK.m.Keys <= oHeap) //by
-     {
-       if (x == k) { assert {:contradiction} k in oHeap; }
-       if (x != k) { assert {:contradiction} x in oHeap; }
-       assert {:contradiction} x in oHeap;
-     }
-
-     forall y <- mK.m.Values ensures (y.Context(mK.hns())) //by
-     {
-       if (y == v) { assert v.Context(mK.hns()); }
-       if (y != v) {
-         assert  {:contradiction} y in m.Values;
-         assert  {:contradiction} y.Context(hns());
-                                  y.WiderContext(hns(), mK.hns());
-         assert  {:contradiction} y.Context(mK.hns()); }
-
-     }
-
-    //  forall y <- mK.m.Values ensures (y.Ready() && y.Valid() ) //by
-    //  {
-    //    if (y == v) { assert (v.Ready() && v.Valid()); }
-    //    if (y != v) {
-    //      assert  {:contradiction} y in mK.m.Values;
-    //      assert  {:contradiction}  (y.Ready() && y.Valid()); }
-    //  }
-
-
-
-     assert {:contradiction} mK.HeapContextReady();
-     assert ValuesContextReady();
-
-     assert  forall x <- m.Values :: x.OwnersWithin(hns());
-         // assert  (forall x <- m.Values :: (x.Ready() && x.Valid() && x.Context(hns())));
-
-     assert v in mK.m.Values;
-    //  assert v.Context(hns({v})) by { assert CKV_preconditions(k,v); }
-     assert v.Context(mK.hns({}));
-     assert mK.m.Values == m.Values + {v};
-
-     assert forall x  : Object <-    m.Values + {v} :: x.OwnersWithin(hns({v}));
-     assert forall x  : Object <- mK.m.Values       :: x.OwnersWithin(mK.hns());
-//     assert mK.ValuesContextReady();
-
-//      assert objectInKlon(o);
-//      assert mK.objectInKlon(o);
-//
-//      assert CalidCanKey(k); //pro you're like to want to walk.
-//      // ^-- no idea what that comment means but…
-//   //seems a but fyckiung late for this level of quibling now!
-// //     assert forall k <- m.Keys :: CalidLineKV(k,v);
-//
-//      assert mK.m.Keys == m.Keys + {k};
+//      reads oHeap, m.Values, k, v
+//      reads m.Keys, m.Values
+//   {
+//        assert CKV_preconditions(k,v);
+//     // assert CKV_preconditions(k,v);
 //     //
-//     //  assert forall k <- mK.m.Keys :: mK.objectInKlon(k);
+//     //----------------------------------------------------------------------
+//     //
+//     // assert SuperCalidFragilistic();
+//     // assert k.Ready();
+//     // assert ownersInKlon(k);
+//     // assert o.Ready();
+//     // assert objectInKlon(o);
+//     // assert CalidCanKey(k);
+//     // assert k !in m.Keys;
+//     // assert v !in m.Values;
+//     // assert HeapContextReady();
+//     // assert ValuesContextReady();
+//     // assert Calid();
+//     // assert k in oHeap;
+//     // assert (v.Ready() && v.Context(hns({v})));
+//     // assert this.m.Keys <= this.oHeap;
+//     // assert klonVMapOK(m);
+//     // assert klonCanKV(this, k, v);
+//     // assert CalidLineKV(k,v);
+//     //
+//     //
+//     //     requires SuperCalidFragilistic()
+//     //
+//     //     requires k.Ready() //&& k.Valid() // should context go in here too? probasbly?
+//     //     requires ownersInKlon(k)   //be nice to get rid of this...
+//     //     requires o.Ready() //&& o.Valid()
+//     //     requires objectInKlon(o)
+//     //
+//     //     requires CalidCanKey(k)
+//     //
+//     //     requires k !in m.Keys
+//     //     requires v !in m.Values
+//     //
+//     //     // requires HeapContextReady()
+//     //     // requires ValuesContextReady()
+//     //     // requires Calid()
+//     //
+//     //     requires k in oHeap
+//     //     requires (v.Ready() && v.Context(hns({v})))
+//     //
+//     //     requires this.m.Keys <= this.oHeap
+//     //
+//     //     requires klonVMapOK(m)
+//     //     requires klonCanKV(this, k, v)
+//     //
+//     //     requires CalidLineKV(k,v)
+//     //
+//     //----------------------------------------------------------------------
+// //
+// //
+// //     assert preCalid();
+// //     assert preCalid2();
+// //     assert && (c_amfx <= oHeap);
+// //
+// //     assert HeapContextReady();
+// //
+// //     assert forall x <- m.Keys :: (x.Ready() && objectInKlon(x))
+// //       by { assert SuperCalidFragilistic(); }        // SuperCalidGetsAllOwnersInKlon();\\
+// //
+// //     assert ValuesContextReady();
+// //     assert AllLinesCalid();
+// //
+// //
+// //     //use kalidLineKV rather than checkOwnershipOfClone(k, m[k], this);
+// //     //assert forall k <- m.Keys :: checkOwnershipOfClone(k, m[k], this);
+// //
+//   (
+//      var mK := klonKV(this, k, v);
+//      assert mK.m[k] == v;
 //
-
-     assert CKV_preconditions(k,v);
-     assert AllLinesCalid();
-     assert forall x <- m.Keys :: CalidLineKV(x,m[x]);
-     assert CalidLineKV(k,v); //GNT by { reveal CLKV; }
-     assert mK.m[k] == v;
-     CalidLineKVTo(k,mK.m[k],mK);
-     assert mK.CalidLineKV(k,v);
-     assert mK.CalidLineKV(k,mK.m[k]);
+//      assert mK.m.Keys            == m.Keys+{k};
+//      assert mKmVmVv: mK.m.Values == m.Values+{v};
+//      assert          mK.m.Values == m.Values+{v};
+//      assert mK.from(this);
 //
-//      forall x <- m.Keys ensures ( this.CalidLineKV(x,m[x]) && ( mK.CalidLineKV(x,m[x])))
-// {
-//        assert CalidLineKV(x,m[x]);
-//         //CUL  CalidLineKVKV(mK,x,this);  //wasKVDFrom!!!!Q
+//      assert hns({v}) == mK.hns({});
+//      assert v.Context(hns({v})) by { assert CKV_preconditions(k,v); }
+//      assert v.Context(mK.hns({}));
 //
-//        // assert x in mK.m.Keys;
-//        // assert mK.m[x] == m[x];
-//        // assert checkOwnershipOfClone(k,v,this);
-//        //      CheckOwnershipOfCloneFrom(k, v, mK, this);
-//        //      computeOwnerForCloneFrom(k, mK, th is);
-//        // CalidlineFrom(mK,x,this);
-//        //      assert checkOwnershipOfClone(k,v,mK);
-//        assert mK.CalidLineKV(x,m[x]);
-//       //
-//       //  assert KCLX: mK.CalidLineKV(x,m[x]);
-//       //  assert       mK.CalidLineKV(x,m[x]) by { reveal KCLX; }
-//       //  assert (this.CalidLineKV(x,m[x]) && mK.CalidLineKV(x,m[x])) by { reveal TCLX, KCLX; }
+//      forall x <- mK.m.Keys ensures {:contradiction} (mK.m.Keys <= oHeap) //by
+//      {
+//        if (x == k) { assert {:contradiction} k in oHeap; }
+//        if (x != k) { assert {:contradiction} x in oHeap; }
+//        assert {:contradiction} x in oHeap;
+//      }
+//
+//      forall y <- mK.m.Values ensures (y.Context(mK.hns())) //by
+//      {
+//        if (y == v) { assert v.Context(mK.hns()); }
+//        if (y != v) {
+//          assert  {:contradiction} y in m.Values;
+//          assert  {:contradiction} y.Context(hns());
+//                                   y.WiderContext(hns(), mK.hns());
+//          assert  {:contradiction} y.Context(mK.hns()); }
+//
+//      }
+//
+//     //  forall y <- mK.m.Values ensures (y.Ready() && y.Valid() ) //by
+//     //  {
+//     //    if (y == v) { assert (v.Ready() && v.Valid()); }
+//     //    if (y != v) {
+//     //      assert  {:contradiction} y in mK.m.Values;
+//     //      assert  {:contradiction}  (y.Ready() && y.Valid()); }
+//     //  }
+//
+//
+//
+//      assert {:contradiction} mK.HeapContextReady();
+//      assert ValuesContextReady();
+//
+//      assert  forall x <- m.Values :: x.OwnersWithin(hns());
+//          // assert  (forall x <- m.Values :: (x.Ready() && x.Valid() && x.Context(hns())));
+//
+//      assert v in mK.m.Values;
+//     //  assert v.Context(hns({v})) by { assert CKV_preconditions(k,v); }
+//      assert v.Context(mK.hns({}));
+//      assert mK.m.Values == m.Values + {v};
+//
+//      assert forall x  : Object <-    m.Values + {v} :: x.OwnersWithin(hns({v}));
+//      assert forall x  : Object <- mK.m.Values       :: x.OwnersWithin(mK.hns());
+// //     assert mK.ValuesContextReady();
+//
+// //      assert objectInKlon(o);
+// //      assert mK.objectInKlon(o);
+// //
+// //      assert CalidCanKey(k); //pro you're like to want to walk.
+// //      // ^-- no idea what that comment means but…
+// //   //seems a but fyckiung late for this level of quibling now!
+// // //     assert forall k <- m.Keys :: CalidLineKV(k,v);
+// //
+// //      assert mK.m.Keys == m.Keys + {k};
+// //     //
+// //     //  assert forall k <- mK.m.Keys :: mK.objectInKlon(k);
+// //
+//
+//      assert CKV_preconditions(k,v);
+//      assert AllLinesCalid();
+//      assert forall x <- m.Keys :: CalidLineKV(x,m[x]);
+//      assert CalidLineKV(k,v); //GNT by { reveal CLKV; }
+//      assert mK.m[k] == v;
+//      CalidLineKVTo(k,mK.m[k],mK);
+//      assert mK.CalidLineKV(k,v);
+//      assert mK.CalidLineKV(k,mK.m[k]);
+// //
+// //      forall x <- m.Keys ensures ( this.CalidLineKV(x,m[x]) && ( mK.CalidLineKV(x,m[x])))
+// // {
+// //        assert CalidLineKV(x,m[x]);
+// //         //CUL  CalidLineKVKV(mK,x,this);  //wasKVDFrom!!!!Q
+// //
+// //        // assert x in mK.m.Keys;
+// //        // assert mK.m[x] == m[x];
+// //        // assert checkOwnershipOfClone(k,v,this);
+// //        //      CheckOwnershipOfCloneFrom(k, v, mK, this);
+// //        //      computeOwnerForCloneFrom(k, mK, th is);
+// //        // CalidlineFrom(mK,x,this);
+// //        //      assert checkOwnershipOfClone(k,v,mK);
+// //        assert mK.CalidLineKV(x,m[x]);
+// //       //
+// //       //  assert KCLX: mK.CalidLineKV(x,m[x]);
+// //       //  assert       mK.CalidLineKV(x,m[x]) by { reveal KCLX; }
+// //       //  assert (this.CalidLineKV(x,m[x]) && mK.CalidLineKV(x,m[x])) by { reveal TCLX, KCLX; }
+// // }
+// //
+//      forall x <- mK.m.Keys ensures mK.CalidLineKV(x,mK.m[x]) //by
+//      {
+// //       assert CalidLineKV(x, mK.  m[x]);   //how long?  whu knows
+//        if (x in m.Keys) {
+//          assert mK.m[x] == m[x];
+//          assert this.CalidLineKV(x,m[x]);
+//          assert x in mK.m.Keys;
+//          assert CalidLineKV(x,mK.m[x]);   //how long?  whu knows?
+//          CalidLineKVTo(x,mK.m[x],mK);
+//          assert mK.CalidLineKV(x,mK.m[x]);
+//        } else {
+//          assert x == k;
+//          assert mK.m[k] == v;
+//          assert CalidLineKV(k,v); //GNT by { reveal CLKV; } by { reveal CLKV; }
+//          assert this.CalidLineKV(x,mK.m[x]);
+//          assert mK.CalidLineKV(x,mK.m[x]);
+//        }
+//      }
+//
+// //      assert (forall k <- mK.m.Keys ::  (k.Ready()));
+// //      assert (forall k <- mK.m.Keys ::  (mK.objectInKlon(k)));
+// //      assert (forall k <- mK.m.Keys ::  (var v := mK.m[k]; (v.Ready())));
+// //      assert (forall k <- mK.m.Keys ::  (var v := mK.m[k]; (v in mK.hns({v}))));
+// //
+// //     //  assert mK.thettinGhere();
+// //     //  assert mK.gettingThere();
+// //      assert mK.o.Ready();
+// //      assert mK.objectInKlon(mK.o);
+// //      assert mK.m.Keys <= mK.oHeap;
+// //      assert mK.HeapOwnersReady();
+// //      assert mK.c_amfx <= mK.oHeap;
+// //
+// //      assert   (forall k <- mK.m.Keys ::  mK.CalidLineKV(k,m[k]));
+// //
+// //      assert mK.AllLinesCalid();
+// //
+// //AND THEN IT ALL GETS SIUPER-WEIrD??
+// //
+// //      assert (forall k <- mK.m.Keys  ::
+// //                (var v := mK.m[k];  var o := mK.o;
+// //                                    && (v.Ready())));
+// //
+// //      assert forall o <- mK.m.Values :: o.Ready() ==> ((o.AMFO >= o.AMFB));
+// //
+// //      assert (forall k <- mK.m.Keys  ::
+// //                (var v := mK.m[k];  var o := mK.o;
+// //                                    && (v.Ready())
+// //                                    && (v.AMFO >= v.AMFB)
+// //                ));
+// //
+// //      assert (forall k <- mK.m.Keys  ::
+// //                (var v := mK.m[k];  var o := mK.o;
+// //                                    && (mK.CalidLineKV(k,v))
+// //                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
+// //                 // && (not(inside(k,o)) ==> (v.AMFB == k.AMFB))
+// //                 // && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
+// //                ));
+// //
+// //
+// //
+// //      assert (forall k <- mK.m.Keys  ::
+// //                (var v := mK.m[k];  var o := mK.o;
+// //                                    && (mK.CalidLineKV(k,v))
+// //                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
+// //                                    && (not(inside(k,o)) ==> (v.AMFB == k.AMFB))
+// //                 // && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
+// //                ));
+// //
+// //      assert (forall k <- mK.m.Keys  ::
+// //                (var v := mK.m[k];  var o := mK.o;
+// //                                    && (mK.CalidLineKV(k,v))
+// //                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
+// //                                    && (not(inside(k,o)) ==> (v.AMFB == k.AMFB))
+// //                                    && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
+// //                ));
+// //
+// //
+// //
+// //      assert (forall k <- mK.m.Keys  ::
+// //                (var v := mK.m[k];  var o := mK.o;
+// //                                    && (v.Ready())
+// //                                    && (v.AMFO >= v.AMFB)
+// //                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
+// //                 // && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
+// //                 // && (   (inside(k,o)) ==> (v.AMFO >= v.AMFB >= k.AMFB >= o.AMFB))   ///from CalidLineKV
+// //                 // && (   (inside(k,o)) ==> (v.`owner >= v.bound >= k.bound >= o.bound) )
+// //                 // && (  mK.m[k].AMFO >= mK.m[k].AMFB >= k.AMFB  )  /// current - early Jun 2025 defiunition from Calid() which soiuld be refacgored
+// //                ));
+// //
+// //      // ///////////////////////////////////////////////////////////////////////////
+// //
+// //      // ///////////////////////////////////////////////////////////////////////////
+// //
+// //      assert  (forall k <- mK.m.Keys   :: mK.m[k].AMFO >= mK.m[k].AMFB >= k.AMFB) ;
+// //
+// // ///assume  (forall k <- mK.m.Keys   :: mK.m[k].AMFO >= mK.m[k].AMFB >= k.AMFB) ;   //WHAT THE FUCK IS THIS DOING HERE
+// //
+// //      assert mK.HeapContextReady();
+// //      assert mK.ValuesContextReady();
+// //      // ///////////////////////////////////////////////////////////////////////////
+// //      //tryna get calid
+// //      assert (mK.Calid())
+// //      by {
+// //        assert      && mK.preCalid()
+// //                    && mK.preCalid2()
+// //
+// //                    //calidObjects - mostly about oHeap and ns and stuff
+// //                    && (mK.m.Keys <= mK.oHeap)
+// //                    && (forall k <- mK.m.Keys :: (k.Ready() && k.Valid()))
+// //
+// //                    //this recapitulates ValuesContextReady() but putting it here lets things work
+// //                    && (forall v <- mK.m.Values :: (v.Ready() && v.Valid()))
+// //
+// //                    //the pivot object "o" being cloned
+// //                    // && (o.Ready() && o.Valid() && o.Context(oHeap) && objectInKlon(o))
+// //                    && (mK.o.Ready() && mK.o.Valid() && mK.o.Context(mK.oHeap) && mK.objectInKlon(mK.o))
+// //
+// //                    && (forall k <- mK.m.Keys   :: mK.m[k].AMFO  >= mK.m[k].AMFB  >= k.AMFB)
+// // //wont veruify     && (forall k <- mK.m.Keys   :: mK.m[k].AMFO  >= mK.m[k].AMFB  >= mK.o.AMFB >= k.AMFB)    ///change made then backed out  10JKul 2025 - why wo why oh why ?
+// // //  WRONG                 && (forall k <- mK.m.Keys   :: mK.m[k].owner >= mK.m[k].bound >= k.bound)
+// //
+// //                    && (forall k <- mK.m.Keys   :: (not(inside(k,mK.o)) ==> (mK.m[k] == k)))
+// //                    && (forall k <- mK.m.Keys   :: (   (inside(k,mK.o)) ==> (mK.m[k] !in mK.oHeap)))
+// //                    //
+// //                    //calidSheep - su WRONGbsumed?
+// //                    //
+// //                    //see rant aove...
+// //                    //
+// //                    //&& (forall k <- mK.m.Keys :: k.fieldModes == mK.m[k].fieldModes)
+// //                    //
+// //                    //
+// //
+// //                    //KlonVMqpOK(k, context)
+// //                    && (forall k <- mK.m.Keys :: k.AMFO <= mK.m.Keys)
+// //                    && (forall k <- mK.m.Keys :: k.AMFB <= mK.m.Keys)
+// // //                   && (forall k <- mK.m.Keys :: k.bound <= k.owner <= mK.m.Keys)
+// //                    // && (forall k <- m.Keys :: //;this is s"gettingThere" so why twice?
+// //                    //      (var v := m[k];
+// //                    //         && (k.Ready())
+// //                    //         && (objectInKlon(k))
+// //                    //         && (v.Ready())
+// //                    //         && (v in hns())))
+// //
+// //                    && (&& (mK.HeapOwnersReady())
+// //                        && (mK.ValuesOwnersReady())
+// //                        && (mK.gettingThere())
+// //                        && (mK.AllLinesCalid()));
+// //      } //tryna
+// //
+//      assert mK.Calid();
+//      assert mK.SuperCalidFragilistic();
+//      mK
+//   )
+//
 // }
-//
-     forall x <- mK.m.Keys ensures mK.CalidLineKV(x,mK.m[x]) //by
-     {
-//       assert CalidLineKV(x, mK.  m[x]);   //how long?  whu knows
-       if (x in m.Keys) {
-         assert mK.m[x] == m[x];
-         assert this.CalidLineKV(x,m[x]);
-         assert x in mK.m.Keys;
-         assert CalidLineKV(x,mK.m[x]);   //how long?  whu knows?
-         CalidLineKVTo(x,mK.m[x],mK);
-         assert mK.CalidLineKV(x,mK.m[x]);
-       } else {
-         assert x == k;
-         assert mK.m[k] == v;
-         assert CalidLineKV(k,v); //GNT by { reveal CLKV; } by { reveal CLKV; }
-         assert this.CalidLineKV(x,mK.m[x]);
-         assert mK.CalidLineKV(x,mK.m[x]);
-       }
-     }
-
-//      assert (forall k <- mK.m.Keys ::  (k.Ready()));
-//      assert (forall k <- mK.m.Keys ::  (mK.objectInKlon(k)));
-//      assert (forall k <- mK.m.Keys ::  (var v := mK.m[k]; (v.Ready())));
-//      assert (forall k <- mK.m.Keys ::  (var v := mK.m[k]; (v in mK.hns({v}))));
-//
-//     //  assert mK.thettinGhere();
-//     //  assert mK.gettingThere();
-//      assert mK.o.Ready();
-//      assert mK.objectInKlon(mK.o);
-//      assert mK.m.Keys <= mK.oHeap;
-//      assert mK.HeapOwnersReady();
-//      assert mK.c_amfx <= mK.oHeap;
-//
-//      assert   (forall k <- mK.m.Keys ::  mK.CalidLineKV(k,m[k]));
-//
-//      assert mK.AllLinesCalid();
-//
-//AND THEN IT ALL GETS SIUPER-WEIrD??
-//
-//      assert (forall k <- mK.m.Keys  ::
-//                (var v := mK.m[k];  var o := mK.o;
-//                                    && (v.Ready())));
-//
-//      assert forall o <- mK.m.Values :: o.Ready() ==> ((o.AMFO >= o.AMFB));
-//
-//      assert (forall k <- mK.m.Keys  ::
-//                (var v := mK.m[k];  var o := mK.o;
-//                                    && (v.Ready())
-//                                    && (v.AMFO >= v.AMFB)
-//                ));
-//
-//      assert (forall k <- mK.m.Keys  ::
-//                (var v := mK.m[k];  var o := mK.o;
-//                                    && (mK.CalidLineKV(k,v))
-//                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
-//                 // && (not(inside(k,o)) ==> (v.AMFB == k.AMFB))
-//                 // && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
-//                ));
-//
-//
-//
-//      assert (forall k <- mK.m.Keys  ::
-//                (var v := mK.m[k];  var o := mK.o;
-//                                    && (mK.CalidLineKV(k,v))
-//                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
-//                                    && (not(inside(k,o)) ==> (v.AMFB == k.AMFB))
-//                 // && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
-//                ));
-//
-//      assert (forall k <- mK.m.Keys  ::
-//                (var v := mK.m[k];  var o := mK.o;
-//                                    && (mK.CalidLineKV(k,v))
-//                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
-//                                    && (not(inside(k,o)) ==> (v.AMFB == k.AMFB))
-//                                    && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
-//                ));
-//
-//
-//
-//      assert (forall k <- mK.m.Keys  ::
-//                (var v := mK.m[k];  var o := mK.o;
-//                                    && (v.Ready())
-//                                    && (v.AMFO >= v.AMFB)
-//                                    && (not(inside(k,o)) ==> (k == mK.m[k] == v))
-//                 // && (not(inside(k,o)) ==> (v.AMFO >= v.AMFB == k.AMFB))
-//                 // && (   (inside(k,o)) ==> (v.AMFO >= v.AMFB >= k.AMFB >= o.AMFB))   ///from CalidLineKV
-//                 // && (   (inside(k,o)) ==> (v.`owner >= v.bound >= k.bound >= o.bound) )
-//                 // && (  mK.m[k].AMFO >= mK.m[k].AMFB >= k.AMFB  )  /// current - early Jun 2025 defiunition from Calid() which soiuld be refacgored
-//                ));
-//
-//      // ///////////////////////////////////////////////////////////////////////////
-//
-//      // ///////////////////////////////////////////////////////////////////////////
-//
-//      assert  (forall k <- mK.m.Keys   :: mK.m[k].AMFO >= mK.m[k].AMFB >= k.AMFB) ;
-//
-// ///assume  (forall k <- mK.m.Keys   :: mK.m[k].AMFO >= mK.m[k].AMFB >= k.AMFB) ;   //WHAT THE FUCK IS THIS DOING HERE
-//
-//      assert mK.HeapContextReady();
-//      assert mK.ValuesContextReady();
-//      // ///////////////////////////////////////////////////////////////////////////
-//      //tryna get calid
-//      assert (mK.Calid())
-//      by {
-//        assert      && mK.preCalid()
-//                    && mK.preCalid2()
-//
-//                    //calidObjects - mostly about oHeap and ns and stuff
-//                    && (mK.m.Keys <= mK.oHeap)
-//                    && (forall k <- mK.m.Keys :: (k.Ready() && k.Valid()))
-//
-//                    //this recapitulates ValuesContextReady() but putting it here lets things work
-//                    && (forall v <- mK.m.Values :: (v.Ready() && v.Valid()))
-//
-//                    //the pivot object "o" being cloned
-//                    // && (o.Ready() && o.Valid() && o.Context(oHeap) && objectInKlon(o))
-//                    && (mK.o.Ready() && mK.o.Valid() && mK.o.Context(mK.oHeap) && mK.objectInKlon(mK.o))
-//
-//                    && (forall k <- mK.m.Keys   :: mK.m[k].AMFO  >= mK.m[k].AMFB  >= k.AMFB)
-// //wont veruify     && (forall k <- mK.m.Keys   :: mK.m[k].AMFO  >= mK.m[k].AMFB  >= mK.o.AMFB >= k.AMFB)    ///change made then backed out  10JKul 2025 - why wo why oh why ?
-// //  WRONG                 && (forall k <- mK.m.Keys   :: mK.m[k].owner >= mK.m[k].bound >= k.bound)
-//
-//                    && (forall k <- mK.m.Keys   :: (not(inside(k,mK.o)) ==> (mK.m[k] == k)))
-//                    && (forall k <- mK.m.Keys   :: (   (inside(k,mK.o)) ==> (mK.m[k] !in mK.oHeap)))
-//                    //
-//                    //calidSheep - su WRONGbsumed?
-//                    //
-//                    //see rant aove...
-//                    //
-//                    //&& (forall k <- mK.m.Keys :: k.fieldModes == mK.m[k].fieldModes)
-//                    //
-//                    //
-//
-//                    //KlonVMqpOK(k, context)
-//                    && (forall k <- mK.m.Keys :: k.AMFO <= mK.m.Keys)
-//                    && (forall k <- mK.m.Keys :: k.AMFB <= mK.m.Keys)
-// //                   && (forall k <- mK.m.Keys :: k.bound <= k.owner <= mK.m.Keys)
-//                    // && (forall k <- m.Keys :: //;this is s"gettingThere" so why twice?
-//                    //      (var v := m[k];
-//                    //         && (k.Ready())
-//                    //         && (objectInKlon(k))
-//                    //         && (v.Ready())
-//                    //         && (v in hns())))
-//
-//                    && (&& (mK.HeapOwnersReady())
-//                        && (mK.ValuesOwnersReady())
-//                        && (mK.gettingThere())
-//                        && (mK.AllLinesCalid()));
-//      } //tryna
-//
-     assert mK.Calid();
-     assert mK.SuperCalidFragilistic();
-     mK
-  )
-
-}
-//end CalidKV
+// //end CalidKV
 
 
 
