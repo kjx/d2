@@ -116,7 +116,7 @@ lemma CLONEQ(k : Object, v : Object, l : Object, w : Object, m : Klon)
 
 
 
-lemma CLONE_OUTSIDE(k : Object, v : Object, l : Object, w : Object, m : Klon)
+lemma CLONE_OUTSIDE1(k : Object, v : Object, l : Object, w : Object, m : Klon)
  decreases k.AMFO
   requires k.Ready()
   requires v.Ready()
@@ -139,3 +139,79 @@ lemma CLONE_OUTSIDE(k : Object, v : Object, l : Object, w : Object, m : Klon)
   requires inside(k,l)
    ensures inside(v,w)
    {}
+
+
+
+
+
+lemma CLONE_PIVOUT2(k : Object, v : Object, l : Object, w : Object, m : Klon)
+ decreases k.AMFO
+  requires k.Ready()
+  requires v.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(k)
+  requires v == m.m[k]
+  requires klonLine(k,v,m)
+
+  requires l.Ready()
+  requires w.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(l)
+  requires w == m.m[l]
+  requires klonLine(l,w,m)
+
+  requires k == m.o
+   ensures v == m.c
+  requires outside(l,m.o)
+   ensures outside(w,m.c)
+  requires inside(k,l)
+   ensures inside(v,w)
+   {
+    assert inside(k,l);
+    assert v == m.c;
+    assert l == w;
+    assert outside(l,m.o);
+    assert outside(l,k);
+
+    assert outside(w,m.c);
+    assert outside(w,v);
+assert v == m.m[k];
+assert w == m.m[l];
+    assert inside(v,w);
+   }
+
+
+
+lemma CLONE_INOUT35(k : Object, v : Object, l : Object, w : Object, m : Klon)
+ decreases k.AMFO
+  requires k.Ready()
+  requires v.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(k)
+  requires v == m.m[k]
+  requires klonLine(k,v,m)
+
+  requires l.Ready()
+  requires w.Ready()
+  requires klonCalid(m)
+  requires m.objectInKlon(l)
+  requires w == m.m[l]
+  requires klonLine(l,w,m)
+
+  requires strictlyInside(k,m.o)
+   ensures v == m.m[k]
+   ensures strictlyInside(v,m.c)
+
+  requires pivotlyOutside(l,m.o)
+   ensures  w == m.m[l]
+  requires inside(k,l)
+   ensures inside(v,w)
+   {
+assert inside(k,l);
+  assert strictlyInside(k,m.o);
+   assert v == m.m[k];
+   assert strictlyInside(v,m.c);
+
+
+   assert inside(v,w);
+   }
