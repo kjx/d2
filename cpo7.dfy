@@ -26,7 +26,7 @@ requires inside(k,l)
  ensures (w.AMFO >= l.AMFB)
 // ensures inside(v,w)
 
- ensures || (k == m.o)
+ ensures || (outside(l,m.o))
          || (inside(v,w))
   {
     assert inside(k,l);
@@ -37,6 +37,8 @@ requires inside(k,l)
         assert inside(v,w);
         return;
       }
+
+// assert not(outside(k,m.o) && outside(l,m.o));
 
     if ((k == m.o) && (outside(l,m.o)))
       {
@@ -82,6 +84,99 @@ requires inside(k,l)
   //       return;
   //     }
 
+
+assert false;
+  }
+
+lemma EEJIT(aa : Owner, bb : Owner)
+ requires AllReady(aa + bb)
+ requires flatten(aa) >= flatten(bb)
+  ensures forall b <- flatten(bb) :: exists a <- aa :: inside(a,b)
+  {}
+
+
+lemma CPO_COVERAGE(k : Object, v : Object, l : Object, w : Object, m : Klon)
+ decreases k.AMFO
+
+requires clonePreconds(k,v,l,w,m)
+
+requires inside(k,l)
+//  ensures (v.AMFO >= k.AMFB)  //grrrr…
+//  ensures (w.AMFO >= l.AMFB)
+// // ensures inside(v,w)
+//
+//  ensures || (outside(l,m.o))
+//          || (inside(v,w))
+  {
+    assert inside(k,l);
+
+    if (outside(k,m.o) && outside(l,m.o))
+      {
+        //CLONE_OUTSIDE1(k,v,l,w,m);
+        assume inside(v,w);
+        return;
+      }
+
+// assert not(outside(k,m.o) && outside(l,m.o));
+
+    if ((k == m.o) && (outside(l,m.o)))
+      {
+        //CLONE_PIVOUT2(k,v,l,w,m);
+        assume (v == m.c);
+        // assume inside(v,w);
+        assume outside(w,m.c);
+        return;
+      }
+//
+//
+// assert not(outside(k,m.o) && outside(l,m.o));
+// assert not((k == m.o) && (outside(l,m.o)));
+
+    if (strictlyInside(k,m.o) && outside(l,m.o))
+      {
+        //CLONE_INOUT3(k,v,l,w,m);
+        assume strictlyInside(v,m.c);
+        assume outside(w,m.c);
+        return;
+      }
+
+// assert not(outside(k,m.o) && outside(l,m.o));
+// assert not((k == m.o) && (outside(l,m.o)));
+// assert not( (strictlyInside(k,m.o) && outside(l,m.o)));
+
+    if (k == l)
+      {
+        //CLONE_EQ4(k,v,l,w,m);
+        assume v == w;
+        assume inside(v,w);
+        return;
+      }
+//
+// assert not(outside(k,m.o) && outside(l,m.o));
+// assert not((k == m.o) && (outside(l,m.o)));
+// assert not( (strictlyInside(k,m.o) && outside(l,m.o)));
+// assert not(k == l);
+
+    if (inside(l,m.o))
+      {
+        //CLONING_II456(k,v,l,w,m);
+        assume inside(v,w);
+        assume inside(w,m.c);
+        return;
+      }
+
+
+
+
+assert not(pivotlyOutside(k,m.o)) ;
+assert not (outside(l,m.o));
+
+assert not( (strictlyInside(k,m.o) && outside(l,m.o)));
+assert not(k == l);
+assert not(inside(l,m.o));
+
+assert not(outside(l,m.o)) && not(inside(l,m.o));
+assert inside(l,m.o) && not(inside(l,m.o));
 
 assert false;
   }
