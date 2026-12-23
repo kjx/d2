@@ -1,7 +1,6 @@
 include "reccy6.dfy"
 
-
-
+//verifies - xmas eve 25Dec2026 - time nnightly verify $VV  cpo7.dfy --progress=batch  --verification-time-limit=30 ; date;  say "done"
 
 lemma CLONING_PRESERVES_OWNERSHIP(k : Object, v : Object, l : Object, w : Object, m : Klon)
  decreases k.AMFO
@@ -37,8 +36,6 @@ requires inside(k,l)
         assert inside(v,w);
         return;
       }
-
-// assert not(outside(k,m.o) && outside(l,m.o));
 
     if ((k == m.o) && (outside(l,m.o)))
       {
@@ -85,14 +82,39 @@ requires inside(k,l)
   //     }
 
 
-assert false;
+ assert {:contradiction} false by {
+assert not(outside(k,m.o) && outside(l,m.o));
+assert not((k == m.o) && (outside(l,m.o)));
+assert not((k == m.o) && outside(k,m.o));
+
+      assert not(pivotlyOutside(k,m.o)) ;
+      assert not (outside(l,m.o));
+
+      assert not( (strictlyInside(k,m.o) && outside(l,m.o)));
+      assert not(k == l);
+      assert not(inside(l,m.o));
+
+      assert not(outside(l,m.o)) && not(inside(l,m.o));
+      assert inside(l,m.o) && not(inside(l,m.o));
+     }
   }
+
+
+
 
 lemma EEJIT(aa : Owner, bb : Owner)
  requires AllReady(aa + bb)
  requires flatten(aa) >= flatten(bb)
   ensures forall b <- flatten(bb) :: exists a <- aa :: inside(a,b)
   {}
+
+
+
+
+
+
+
+
 
 
 lemma CPO_COVERAGE(k : Object, v : Object, l : Object, w : Object, m : Klon)
@@ -165,18 +187,15 @@ requires inside(k,l)
         return;
       }
 
+ assert {:contradiction} false by {
+      assert not(pivotlyOutside(k,m.o)) ;
+      assert not (outside(l,m.o));
 
+      assert not( (strictlyInside(k,m.o) && outside(l,m.o)));
+      assert not(k == l);
+      assert not(inside(l,m.o));
 
-
-assert not(pivotlyOutside(k,m.o)) ;
-assert not (outside(l,m.o));
-
-assert not( (strictlyInside(k,m.o) && outside(l,m.o)));
-assert not(k == l);
-assert not(inside(l,m.o));
-
-assert not(outside(l,m.o)) && not(inside(l,m.o));
-assert inside(l,m.o) && not(inside(l,m.o));
-
-assert false;
+      assert not(outside(l,m.o)) && not(inside(l,m.o));
+      assert inside(l,m.o) && not(inside(l,m.o));
+     }
   }

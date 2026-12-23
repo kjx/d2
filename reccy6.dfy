@@ -84,6 +84,8 @@ requires clonePreconds(k,v,l,w,m)
    ensures v.AMFO == m.c.AMFO >= k.AMFB
 //  requires inside(k,l)    //is it enbough wiwthotu this?
 //   ensures inside(v,w)
+   ensures ((inside(k,l) && inside(m.c,m.o)) ==> inside(v,w))
+
    {
     assert clonePreconds(k,v,l,w,m);
     assert k == m.o;
@@ -138,6 +140,9 @@ requires clonePreconds(k,v,l,w,m)
    ensures outside(w,m.c)
 
   requires inside(k,l)
+
+ensures ((inside(k,l) && inside(m.c,m.o)) ==> inside(v,w))
+
 //   ensures inside(v,w)
    {
     CLONE_PIVOUT2(m.o,m.c,l,w,m);
@@ -237,6 +242,8 @@ requires clonePreconds(k,v,l,w,m)
   requires inside(k,l)
    ensures inside(v,w)
    ensures inside(w,m.c)
+
+   ensures ((inside(k,l) && inside(m.c,m.o)) ==> inside(v,w))
   {
     assert inside(k,l);
     InsideRecInside2(k,l);
