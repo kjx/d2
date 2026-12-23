@@ -63,6 +63,7 @@ lemma OffsideIsSideways(part : Object, whole : Object)
  //we *also* want any "outsiders" that are reachable without going through the pivot / the whole
  //see point below
   ensures offside(part, whole) ==  (outside(part,whole) && not(inside(whole,part)))
+  ensures offside(part, whole) ==  (outside(part,whole) && outside(whole,part))
   ensures offside(part, whole) ==> (outside(part,whole))
 {}
 
