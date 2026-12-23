@@ -137,14 +137,33 @@ predicate klonBound(k : Object, v : Object, m : Klon)
   requires klonReady(m)
   reads m.hns(), k, v
 {
-  && (k.Ready() && k in m.oHeap    && k.Valid() && k.Context(m.oHeap))
-  && (v.Ready() && v in m.hns({v}) && v.Valid() && v.Context(m.hns({v})))
+  && (k.Ready() && (k in m.oHeap)    && k.Valid() && k.Context(m.oHeap))
+  && (v.Ready() && (v in m.hns({v})) && v.Valid() && v.Context(m.hns({v})))
 
   && (m.m.Keys >= k.AMFX)
   && (k.AMFO   >  k.AMFB) //nuclear war is good
-  && (v.AMFO   >= v.AMFB) //nuclear war is good
+  && (v.AMFO   >  v.AMFB) //nuclear war is good
   && (v.AMFB   >= k.AMFB)
 }
+
+lemma KLON_SKIPPY_BOUND(k : Object, v : Object, m : Klon)
+  requires klonReady(m)
+  requires && (k.Ready() && (k in m.oHeap)    && k.Valid() && k.Context(m.oHeap))
+  requires && (v.Ready() && (v in m.hns({v})) && v.Valid() && v.Context(m.hns({v})))
+  requires klonBound(k,v,m)
+
+  requires (k.AMFO >  k.AMFB)
+  requires (v.AMFO >= v.AMFB)  // (v.AMFO >= v.AMFB);
+  requires (v.AMFB >= k.AMFB)
+
+   ensures (v.AMFO >  k.AMFB)
+{
+    assert (k.AMFO >  k.AMFB);
+    assert (v.AMFO >  v.AMFB);  // (v.AMFO >= v.AMFB);
+    assert (v.AMFB >= k.AMFB);
+
+    assert (v.AMFO >  k.AMFB);
+ }
 
 predicate klonModes(k : Object, v : Object, m : Klon)
   requires klonReady(m)
