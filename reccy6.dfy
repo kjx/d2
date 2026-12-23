@@ -10,28 +10,43 @@ include "Ownership-Recursive.dfy"
 // }
 
 
+predicate clonePreconds(k : Object, v : Object, l : Object, w : Object, m : Klon)
+    reads m.hns()
+{
+  && k.Ready()
+  && v.Ready()
+  && klonCalid(m)
+  && m.objectInKlon(k)
+  && v == m.m[k]
+  && klonLine(k,v,m)
 
-
-
+  && l.Ready()
+  && w.Ready()
+  && klonCalid(m)
+  && m.objectInKlon(l)
+  && w == m.m[l]
+  && klonLine(l,w,m)
+}
 
 
 
 
 lemma CLONE_OUTSIDE1(k : Object, v : Object, l : Object, w : Object, m : Klon)
 
-  requires k.Ready()
-  requires v.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(k)
-  requires v == m.m[k]
-  requires klonLine(k,v,m)
-
-  requires l.Ready()
-  requires w.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(l)
-  requires w == m.m[l]
-  requires klonLine(l,w,m)
+requires clonePreconds(k,v,l,w,m)
+//   requires k.Ready()
+//   requires v.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(k)
+//   requires v == m.m[k]
+//   requires klonLine(k,v,m)
+//
+//   requires l.Ready()
+//   requires w.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(l)
+//   requires w == m.m[l]
+//   requires klonLine(l,w,m)
 
   requires outside(k,m.o)
   requires outside(l,m.o)
@@ -46,19 +61,20 @@ lemma CLONE_OUTSIDE1(k : Object, v : Object, l : Object, w : Object, m : Klon)
 lemma CLONE_PIVOUT2(k : Object, v : Object, l : Object, w : Object, m : Klon)
  decreases k.AMFO
 
-  requires k.Ready()
-  requires v.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(k)
-  requires v == m.m[k]
-  requires klonLine(k,v,m)
-
-  requires l.Ready()
-  requires w.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(l)
-  requires w == m.m[l]
-  requires klonLine(l,w,m)
+requires clonePreconds(k,v,l,w,m)
+//   requires k.Ready()
+//   requires v.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(k)
+//   requires v == m.m[k]
+//   requires klonLine(k,v,m)
+//
+//   requires l.Ready()
+//   requires w.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(l)
+//   requires w == m.m[l]
+//   requires klonLine(l,w,m)
 
   requires k == m.o
    ensures v == m.c
@@ -69,6 +85,7 @@ lemma CLONE_PIVOUT2(k : Object, v : Object, l : Object, w : Object, m : Klon)
 //  requires inside(k,l)    //is it enbough wiwthotu this?
 //   ensures inside(v,w)
    {
+    assert clonePreconds(k,v,l,w,m);
     assert k == m.o;
     assert v == m.c;
     assert outside(l,m.o);
@@ -97,19 +114,20 @@ lemma CLONE_PIVOUT2(k : Object, v : Object, l : Object, w : Object, m : Klon)
 lemma CLONE_INOUT3(k : Object, v : Object, l : Object, w : Object, m : Klon)
  decreases k.AMFO
 
-  requires k.Ready()
-  requires v.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(k)
-  requires v == m.m[k]
-  requires klonLine(k,v,m)
-
-  requires l.Ready()
-  requires w.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(l)
-  requires w == m.m[l]
-  requires klonLine(l,w,m)
+requires clonePreconds(k,v,l,w,m)
+//   requires k.Ready()
+//   requires v.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(k)
+//   requires v == m.m[k]
+//   requires klonLine(k,v,m)
+//
+//   requires l.Ready()
+//   requires w.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(l)
+//   requires w == m.m[l]
+//   requires klonLine(l,w,m)
 
   requires strictlyInside(k,m.o)
    ensures v == m.m[k]
@@ -169,19 +187,20 @@ lemma CLONE_INOUT3(k : Object, v : Object, l : Object, w : Object, m : Klon)
 lemma CLONE_EQ4(k : Object, v : Object, l : Object, w : Object, m : Klon)
  //is this right - this two ppivots only, or other things too?
  decreases k.AMFO
-  requires k.Ready()
-  requires v.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(k)
-  requires v == m.m[k]
-  requires klonLine(k,v,m)
-
-  requires l.Ready()
-  requires w.Ready()
-  requires klonCalid(m)
-  requires m.objectInKlon(l)
-  requires w == m.m[l]
-  requires klonLine(l,w,m)
+requires clonePreconds(k,v,l,w,m)
+//   requires k.Ready()
+//   requires v.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(k)
+//   requires v == m.m[k]
+//   requires klonLine(k,v,m)
+//
+//   requires l.Ready()
+//   requires w.Ready()
+//   requires klonCalid(m)
+//   requires m.objectInKlon(l)
+//   requires w == m.m[l]
+//   requires klonLine(l,w,m)
 
   requires k == l
    ensures v == w
@@ -198,6 +217,7 @@ lemma CLONE_EQ4(k : Object, v : Object, l : Object, w : Object, m : Klon)
 lemma CLONING_II456(k : Object, v : Object, l : Object, w : Object, m : Klon)
  decreases k.AMFO
 
+requires clonePreconds(k,v,l,w,m)
   requires k.Ready()
   requires v.Ready()
   requires klonCalid(m)
@@ -216,6 +236,7 @@ lemma CLONING_II456(k : Object, v : Object, l : Object, w : Object, m : Klon)
   requires inside(l,m.o)
   requires inside(k,l)
    ensures inside(v,w)
+   ensures inside(w,m.c)
   {
     assert inside(k,l);
     InsideRecInside2(k,l);

@@ -14,8 +14,8 @@ include "Ownership-Collect.dfy"
 
 
 //{:timeLimit 30}
-lemma CLONING_PRESERVES_OWNERSHIP(oo : Owner, ob : Bound, co : Owner, cb : Bound, m : Klon)
- //is this name OVERKILL???
+lemma XCLONING_PRESERVES_OWNERSHIP(oo : Owner, ob : Bound, co : Owner, cb : Bound, m : Klon)
+ //is this name OVERKILL???t
  //should it also do bounds?  --- currentlyt NO!
   requires AllReady(flatten(oo))
   requires AllReady(flatten(ob))
