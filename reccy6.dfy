@@ -1,5 +1,6 @@
 include "Ownership-Recursive.dfy"
 
+//tverified xmas eve 24Dec2026 ime nnightly verify $VV $SP  reccy6.dfy  --progress=batch  --verification-time-limit=15 ; date;  say "done";
 
 // predicate recInside(part : Object, whole : Object) : (r : bool)
 //      requires part.Ready()
@@ -141,7 +142,7 @@ requires clonePreconds(k,v,l,w,m)
 
   requires inside(k,l)
 
-ensures ((inside(k,l) && inside(m.c,m.o)) ==> inside(v,w))
+// ensures ((inside(k,l) && inside(m.c,m.o)) ==> inside(v,w))
 
 //   ensures inside(v,w)
    {

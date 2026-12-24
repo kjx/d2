@@ -435,6 +435,9 @@ assert unchanged@PRELOOP(m.oHeap);
 
 assert klonLine(a,b,m);
 
+reveal COK();
+assert
+
 //assert m.m.Values >= m'.m.Values + {b};
 //  return;
 }
