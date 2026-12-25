@@ -72,35 +72,36 @@ method {:timeLimit 300} {:verify true} Xlone_Field_Map(a : Object, n : string, b
 //NO_FIELDMODES   ensures unchanged( m'.oHeap`fieldModes, m'.m.Values`fieldModes )
 
   //FRAE HERE
-  //   ensures  m.from(m')
-  //   ensures  m.SuperCalidFragilistic()  //**17Sep*/
-  //   ensures  m.apoCalidse() //**17Feb 2026*/
-  //   ensures  HighCalidFragilistic(m) //**7feb2026 */  //TUESDAY
-  //   ensures  m.ownersInKlon(a)
-  //   ensures  a in m.m.Keys
-  //   ensures  n in a.fields.Keys
-  //   ensures  unchanged(a`fields)
-  //   ensures  n in b.fields.Keys
-  //   ensures  b.fields.Keys == old(b.fields.Keys) + {n}
-  //   ensures  old(fielddiff(a,b)) decreases to fielddiff(a,b)
-  //   ensures  m.m[a] == b
-  //   ensures  m.objectInKlon(a.fields[n])
-  //   ensures  m.m[ a.fields[n] ] == b.fields[n]
-  //   ensures  m.m[ a.fields[n] ] == m.m[a].fields[n]  //prog THIS IS THE KEY POSTCONDITION!!
-  // //NO_FIELDMODES   ensures  a.fieldModes.Keys == b.fieldModes.Keys
-  //
-  // //NO_FIELDMODES   ensures forall z <- m'.m.Keys :: z.fieldModes == old(z.fieldModes) == m'.m[z].fieldModes
-  // //NO_FIELDMODES   ensures forall z <- m.m.Keys  :: z.fieldModes == m.m[z].fieldModes
-  //
-  //   ensures unchanged( m'.oHeap )
-  //   ensures unchanged( m.oHeap  )
-  //   ensures unchanged( m.oHeap`fields )
-  //   ensures allocated( m'.oHeap )
-  //   ensures allocated( m.oHeap  )
-  //   ensures unchanged( m'.oHeap`fields )
-  // //NO_FIELDMODES   ensures unchanged( m'.oHeap`fieldModes, m'.m.Values`fieldModes )
-  //
-  //   ensures m.oHeap == m'.oHeap
+    ensures  m.from(m')
+//    ensures  m.SuperCalidFragilistic()  //**17Sep2025?*/
+//    ensures  m.apoCalidse() //**17Feb 2026*/
+//    ensures  HighCalidFragilistic(m) //**7feb2026 */  //TUESDAY
+    ensures klonCalid(m) //24 Dec 2026
+    ensures  m.ownersInKlon(a)
+    ensures  a in m.m.Keys
+    ensures  n in a.fields.Keys
+    ensures  unchanged(a`fields)
+    ensures  n in b.fields.Keys
+    ensures  b.fields.Keys == old(b.fields.Keys) + {n}
+    ensures  old(fielddiff(a,b)) decreases to fielddiff(a,b)
+    ensures  m.m[a] == b
+    ensures  m.objectInKlon(a.fields[n])
+    ensures  m.m[ a.fields[n] ] == b.fields[n]
+    ensures  m.m[ a.fields[n] ] == m.m[a].fields[n]  //prog THIS IS THE KEY POSTCONDITION!!
+  //NO_FIELDMODES   ensures  a.fieldModes.Keys == b.fieldModes.Keys
+
+  //NO_FIELDMODES   ensures forall z <- m'.m.Keys :: z.fieldModes == old(z.fieldModes) == m'.m[z].fieldModes
+  //NO_FIELDMODES   ensures forall z <- m.m.Keys  :: z.fieldModes == m.m[z].fieldModes
+
+    ensures unchanged( m'.oHeap )
+    ensures unchanged( m.oHeap  )
+    ensures unchanged( m.oHeap`fields )
+    ensures allocated( m'.oHeap )
+    ensures allocated( m.oHeap  )
+    ensures unchanged( m'.oHeap`fields )
+  //NO_FIELDMODES   ensures unchanged( m'.oHeap`fieldModes, m'.m.Values`fieldModes )
+
+    ensures m.oHeap == m'.oHeap
   //TAE HERE
 
   modifies b`fields
@@ -310,7 +311,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
 ///
 ///  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /  /
 
-  m := m'; return; //LINE_BY_FUCKING_LINE
+//  m := m'; return; //LINE_BY_FUCKING_LINE
 
 ////proof break
 {
@@ -568,7 +569,6 @@ reveal COK();  assert a.Ready(); assert a.Valid();
     // assert source != m.o;
     assert inside(t,source) || outside(t,source);
 //    assert strictlyInside(t, source);
-    assert m.ValuesOwnersReady();
     // assert forall oo <- t.owner :: strictlyInside(oo, m.o);
 //NO_FIELDMODES      assert modeOK(source, source.fieldModes[n], t);
 //NO_FIELDMODES     assert source.fieldModes == clone.fieldModes;

@@ -6,10 +6,14 @@ include "Klon.dfy"
 include "Printing.dfy"
 include "Context.dfy"
 
+//verifies Xlone_All_Fields.dfy.txt - 24 De c 2026.
+
+
 include "Xlone_Field_Map.dfy"
 
-method Xlone_All_Fields(a : Object, b : Object, m' : Klon)
+method {:timeLimit 60} Xlone_All_Fields(a : Object, b : Object, m' : Klon)
   returns (m : Klon)
+  
 
   decreases * //(m'.oHeap - m'.m.Keys + {a}), |a.AMFO|, fielddiff(a,b), 10
 
@@ -28,8 +32,12 @@ method Xlone_All_Fields(a : Object, b : Object, m' : Klon)
   requires inside(a, m'.o)
 //prog inside
   requires m'.m[a] == b
+
+  requires (forall o <- m'.hns() :: allocated(o.fields))
+
+  requires strictlyInside(a, m'.o)    requires AMI: strictlyInside(a, m'.o)
 //
-// //START FROM XVM
+// //START FROM XVM5
 //   requires m'.HeapContextReady() && m'.ValuesContextReady()
 //   requires m'.Calid()
 //   requires m'.SuperCalidFragilistic()
@@ -102,6 +110,7 @@ method Xlone_All_Fields(a : Object, b : Object, m' : Klon)
 // assert m'.Calid();
 //   assert inside(a, m'.o);
   m := m';  assert allocated(m.oHeap);
+  assert (forall o <- m'.hns() :: allocated(o.fields));
 // assert m.Calid();//W8NK3R
 // assert HighCalidFragilistic(m); //W8NK3R II
   assert AIMO: inside(a, m.o);
@@ -129,25 +138,59 @@ method Xlone_All_Fields(a : Object, b : Object, m' : Klon)
 
 //W8NK3Rassert m.Calid();//W8NK3R
 //W8NK3Rassert HighCalidFragilistic(m); assert HCFm: HighCalidFragilistic(m); //W8NK3R II
-assert klonCalid(m);
-  var fieldNames : seq<string> := set2seq(a.fields.Keys);
+  assert klonCalid(m);
+  var my_fieldNames : seq<string> := [];
+  label HERE:
+    assert (allocated(m.hns()));
+    assert (forall o <- m.hns() :: allocated(o));
+    assert (forall o <- m.hns() :: allocated(o.fields));
+    assert (forall o <- m.hns() :: (old@HERE(allocated(o)) && allocated(o) && (o.fields == old@HERE(o.fields))));
+    opaque
+      modifies {}
+      ensures klonCalid(m)
+      ensures seq2set(my_fieldNames) == a.fields.Keys
+      ensures (forall o <- m.hns() :: (old@HERE(allocated(o)) && allocated(o) && (o.fields == old@HERE(o.fields))))
+       {
+       assert klonCalid(m);
+       assert (forall o <- m.hns() :: (old@HERE(allocated(o)) && allocated(o) && (o.fields == old@HERE(o.fields))));
+         opaque
+           modifies {}
+           ensures (seq2set(my_fieldNames) == a.fields.Keys)
+           ensures (forall o <- m.hns() :: (old@HERE(allocated(o)) && allocated(o) && (o.fields == old@HERE(o.fields))))
+           ensures klonCalid(m)
+             {  assert klonCalid(m);
+                my_fieldNames := set2seq(a.fields.Keys);
+                assert (seq2set(my_fieldNames) == a.fields.Keys);
+                assert (forall o <- m.hns() :: (old@HERE(allocated(o)) && allocated(o) && (o.fields == old@HERE(o.fields))));
+                assert klonCalid(m);
+                }
+       assert (forall o <- m.hns() :: (old@HERE(allocated(o)) && allocated(o) && (o.fields == old@HERE(o.fields))));
+       assert klonCalid(m);
+       }
+   assert klonCalid(m);
+
+
+
+
+
   assert b.fields == map[];
 assert klonCalid(m);
+
 //W8NK3R assert HighCalidFragilistic(m) by { reveal HCFm; } //W8NK3R II  //THIS ONE!
-    assert seq2set(fieldNames) <= a.fields.Keys;
-    assert forall n <- fieldNames :: n in a.fields.Keys;   //NOTE:: a.fields.keys!   a.
+    assert seq2set(my_fieldNames) <= a.fields.Keys;
+    assert forall n <- my_fieldNames :: n in a.fields.Keys;   //NOTE:: a.fields.keys!   a.
 
 //NO_FIELDMODES   assert forall z <- m.m.Keys :: z.fieldModes == m.m[z].fieldModes;
 
- print "Clone_All_Fields fields:", fmtobj(a), " fields=", fmtseqstr(fieldNames), "\n";
+ print "Clone_All_Fields fields:", fmtobj(a), " fields=", fmtseqstr(my_fieldNames), "\n";
 assert klonCalid(m);
 //W8NK3R II assert HighCalidFragilistic(m) by { reveal HCFm; } //W8NK3R II
 
   print "BLOOP BLOOP BLOOP\n";
 
-  // for i := 0 to |fieldNames|
-  //   invariant  seq2set(fieldNames) <= a.fields.Keys
-  //   invariant forall n <- fieldNames :: n in a.fields.Keys
+  // for i := 0 to |my_fieldNames|
+  //   invariant  seq2set(my_fieldNames) <= a.fields.Keys
+  //   invariant forall n <- my_fieldNames :: n in a.fields.Keys
   //   invariant a.fields.Keys == old(a.fields.Keys)
   //   invariant unchanged(m'.oHeap)
 //
@@ -175,10 +218,12 @@ while ((a.fields.Keys - b.fields.Keys) > {})
 
   invariant a.fields.Keys == old(a.fields.Keys)
 //NO_FIELDMODES   invariant a.fieldModes.Keys == b.fieldModes.Keys
+  invariant unchanged(m'.oHeap)
   invariant allocated(m.oHeap)
   invariant m.oHeap == m'.oHeap
   invariant unchanged(m.oHeap)
   invariant unchanged(a`fields)
+  invariant reveal COK(); COK(a, m.oHeap)
   invariant m.HeapContextReady() && m.ValuesContextReady()
 //NO_FIELDMODES   invariant forall z <- m.m.Keys  :: z.fieldModes == m .m[z].fieldModes
   invariant m.oHeap >= flatten(m.clowner) >= flatten(m.clbound)
@@ -187,10 +232,12 @@ while ((a.fields.Keys - b.fields.Keys) > {})
   invariant forall f <- m.m.Keys :: klonLine(f,m.m[f],m)
 //  invariant HighCalidFragilistic(m)
 //  invariant forall f <- m.m.Keys :: HighLineKV(f,m.m[f],m)
+  invariant strictlyInside(a, m'.o)
   invariant m.from(m')
   invariant m.objectInKlon(a)
   invariant m.m[a] == b
   invariant a.fields.Keys >= b.fields.Keys
+
 
   //invariant (OLDDIFF) decreases to (fielddiff(a,b))
   invariant  OLDDIFF >= fielddiff(a,b)
@@ -215,15 +262,15 @@ assert unchanged@PRELOOP(a`fields);
 
 
     assert n in a.fields.Keys;
-    // assert seq2set(fieldNames) <= a.fields.Keys;
+    // assert seq2set(my_fieldNames) <= a.fields.Keys;
 
     var ofv : Object := a.fields[n];
 
     print "  TLOOP  ",fmtobj(a),".",n," :=", fmtobj(ofv), "\n";
     print "  TLOOP m:", |m.oHeap - m.m.Keys|, " m':", |m'.oHeap - m'.m.Keys|, "\n";
     print "  TLOOP b.fieldsKeys==", b.fields.Keys, "\n";
-    // print "  TINV                ", fieldNames[..i], "\n";
-    // print "  TLOOPINV            ",seq2set(fieldNames[..i]),"\n";
+    // print "  TINV                ", my_fieldNames[..i], "\n";
+    // print "  TLOOPINV            ",seq2set(my_fieldNames[..i]),"\n";
 
     print "VARIANT*CAF ", |(m.oHeap - m.m.Keys) + {a}|, " ", |a.AMFO|, " ", fielddiff(a,b), " ", 10, "\n";
 
@@ -373,6 +420,10 @@ assert unchanged@PRELOOP(m.oHeap);
 //   assert b.fields.Keys == OLDFLDS;
   var OLDHAMFLDS := b.fields.Keys;
   var oldham := m;
+
+assert COK(a, m.oHeap) by { reveal COKK2A; reveal COK(); assert COK(a, m'.oHeap); }
+assert strictlyInside(a, m'.o)  by { reveal AMI; assert strictlyInside(a, m'.o); }
+
   label B4:
 //  / /   / /   / /    / /   / /   / /    / /   / /   / /    / /   / /   / /    / /   / /   / /    / /   / /   / /    / /   / /   / /
       m := /*FAKE_*/Xlone_Field_Map(a,n,b,oldham);
@@ -393,8 +444,8 @@ assert unchanged@PRELOOP(m.oHeap);
 // //NO_FIELDMODES assert forall z <- m'.m.Keys :: z.fieldModes == old(z.fieldModes) == m'.m[z].fieldModes;
 // //NO_FIELDMODES assert forall z <- m.m.Keys :: z.fieldModes == m.m[z].fieldModes;
 //
-//     assert seq2set(fieldNames) <= a.fields.Keys;
-//     assert forall n <- fieldNames :: n in a.fields.Keys;
+//     assert seq2set(my_fieldNames) <= a.fields.Keys;
+//     assert forall n <- my_fieldNames :: n in a.fields.Keys;
 //
 //     assert a.fields.Keys == old(a.fields.Keys);
 //
@@ -436,7 +487,8 @@ assert unchanged@PRELOOP(m.oHeap);
 assert klonLine(a,b,m);
 
 reveal COK();
-assert
+assert COK(a,m.oHeap);
+assert COK(a, m.oHeap) by { reveal COKA; reveal COK(); assert COK(a, m'.oHeap); }
 
 //assert m.m.Values >= m'.m.Values + {b};
 //  return;

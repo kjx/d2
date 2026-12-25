@@ -1,8 +1,8 @@
-include "reccy6.dfy"
+ include "reccy6.dfy"
 
 //verifies - xmas eve 25Dec2026 - time nnightly verify $VV  cpo7.dfy --progress=batch  --verification-time-limit=30 ; date;  say "done"
 
-lemma CLONING_PRESERVES_OWNERSHIP(k : Object, v : Object, l : Object, w : Object, m : Klon)
+lemma {:timeLimit 30} CLONING_PRESERVES_OWNERSHIP(k : Object, v : Object, l : Object, w : Object, m : Klon)
  decreases k.AMFO
 
 requires clonePreconds(k,v,l,w,m)

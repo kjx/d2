@@ -393,6 +393,8 @@ lemma AddEmpty<T>(aa : set<T>, empty : set<T>, bb : set<T>)
 
 predicate not(x : bool) { !x }  //becuase sometimes ! is too hard to see!
 
+function useq2seq<T>(S: useq<T>) : seq<T>   { S }
+function useq2set<T>(S: useq<T>) : set<T>   {set s <- S}
 
 ghost function gset2seq<T>(X: set<T>) : (S: useq<T>)
    ensures forall x <- X :: x in S
@@ -495,6 +497,7 @@ method set2seq<T>(X: set<T>) returns (S: useq<T>)
    ensures forall i | 0 <= i < |S|, j | 0 <= j < |S| :: (S[i] == S[j]) <==> i == j
    ensures (set s <- S) == X
 //   ensures S == gset2seq(X)
+  ensures X == useq2set(S)
   modifies {}
 {
   S := [];
