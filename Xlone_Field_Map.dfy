@@ -126,7 +126,7 @@ method {:timeLimit 300} {:verify true} Xlone_Field_Map(a : Object, n : string, b
   var onb := m'.ns() - {b};
   var ctx := (m'.oHeap+m'.ns());
 
-  var afK := a.fields.Keys;  var bfK := b.fields.Keys;  var ofd := fielddiff(a,b);
+  var afK := a.fields.Keys;  var bfK := b.fields.Keys;  var ofd := fielddiff(a,b);  var aFF := a.fields;
   assert fielddiff(a,b) == |a.fields.Keys - b.fields.Keys| == |afK - bfK| == old(fielddiff(a,b)) == ofd;
   assert n in a.fields.Keys;   assert n in afK; assert n !in bfK;
   TieMeKangaDown(afK,bfK,n);
@@ -143,8 +143,8 @@ method {:timeLimit 300} {:verify true} Xlone_Field_Map(a : Object, n : string, b
   var rfv : Object;
 //skipping... if(false){
   // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
-
-
+      assert unchanged(a`fields);
+      assert a.fields == aFF;
   if (ofv in m'.m.Keys)
     {
           rfv := m'.m[ofv];
@@ -166,7 +166,7 @@ method {:timeLimit 300} {:verify true} Xlone_Field_Map(a : Object, n : string, b
         assert m.CalidLineKV(ofv,rfv);
         assert HighLineKV(ofv,rfv,m);
 //NO_FIELDMODES         assert ofv.fieldModes == rfv.fieldModes;
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
     }
     else
 
@@ -175,7 +175,7 @@ method {:timeLimit 300} {:verify true} Xlone_Field_Map(a : Object, n : string, b
           assert ofv  in m'.oHeap; //cos it's old
           assert a    in m'.m.Keys;
           assert ofv != a;  //ae3 we sure about that? -- yep, cos a *is* in m'.m.Keys...
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
           assert m'.m.Keys <= m'.oHeap;
 
         // WHY are we doing this?  do we need to do this?
@@ -212,7 +212,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
 
 //NUKEM assert m'.oHeap >= flatten(m'.clowner) >= flatten(m'.clbound) by { reveal HOB; }   ///NESTS
 //NO_FIELDMODES           assert unchanged( m'.oHeap`fieldModes, m'.m.Values`fieldModes );
-  assert afK == a.fields.Keys;
+  assert afK == a.fields.Keys;           assert unchanged(a`fields);     assert a.fields == aFF;
         // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
         // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 ////XVM preconditions
@@ -230,12 +230,14 @@ reveal COK();  assert a.Ready(); assert a.Valid();
   assert (m'.ownersInKlon(ofv) ==> m'.CalidCanKey(ofv));
   assert m'.m.Keys <= m'.oHeap;
   assert a.Ready() && a.Valid();
+         assert unchanged(a`fields);     assert a.fields == aFF;
 //NO_FIELDMODES   assert forall z <- m'.m.Keys :: z.fieldModes == m'.m[z].fieldModes;
         // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
         // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
           rfv, m := FAKE_Xlone_Via_Map(ofv, m');   assert m.m[ofv] == rfv; /*FAKE*/
 //      assume m.from(m');   assume klonReady(m); assume klonCalid(m);   assume HighCalidFragilistic(m);   assume m.objectInKlon(ofv); // while XVM is switched off...
       assert m.from(m');   assert klonReady(m); assert klonCalid(m);   assert HighCalidFragilistic(m);   assert m.objectInKlon(ofv); // while XVM is switched off...
+       assert unchanged(a`fields);     assert a.fields == aFF;
   // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
         // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
     assert afK == a.fields.Keys;
@@ -247,7 +249,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
     assert m.from(m');
     assert HighCalidFragilistic(m);
     assert (forall k <- m.m.Keys :: HighLineKV(k, m.m[k], m));
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
         assert ofv.Ready();
         assert rfv.Ready();
         assert m.objectInKlon(ofv);
@@ -260,7 +262,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
     assert ofv.Ready();  assert m.objectInKlon(ofv);  assert rfv == m.m[ofv];
 //NO_FIELDMODES     assert unchanged( m'.oHeap`fieldModes, m'.m.Values`fieldModes );
     assert  b.fields.Keys == old(b.fields.Keys);
-        //from below
+       assert unchanged(a`fields);     assert a.fields == aFF;
         assert ofv.Ready();
         assert rfv.Ready();
         assert m.objectInKlon(ofv);
@@ -269,7 +271,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
         assert HighLineKV(ofv,rfv,m);
   } //end else
 // end skipping }
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
 
   //not sure we need ANY of this - let's seee - 5Feb 2026
   //   assert afK == a.fields.Keys;
@@ -347,7 +349,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
    assert m.objectInKlon(t);
    assert m.m[t] == u;
    assert m.CalidLineKV(t,u);         assert HighLineKV(t,u,m);
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
 //NO_FIELDMODES    assert ofv.fieldModes.Keys == rfv.fieldModes.Keys by { reveal oFMrFM; }
    assert t == ofv; assert u == rfv;
 //NO_FIELDMODES   assert   t.fieldModes.Keys ==   u.fieldModes.Keys by { reveal oFMrFM; }//NO_FIELDMODES
@@ -370,7 +372,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
  assert rfv == m.m[ofv];
  assert inside(k, m.o);  //prog inside
     //  //  //  //      //  //  //  //      //  //  //  //      //  //  //  //
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
  var XXX := "elon";
 //
 //  if (ofv == m.o) {
@@ -411,9 +413,10 @@ reveal COK();  assert a.Ready(); assert a.Valid();
 //NO_FIELDMODES     assert modeOK(v, v.fieldModes[n], rfv);
    assert HighCalidFragilistic(m);
     assert (forall k <- m.m.Keys :: HighLineKV(k, m.m[k], m));
+       assert unchanged(a`fields);     assert a.fields == aFF;
    XXX := "pivot";
  } else if outside(ofv, m.o) {
-   assert outside(ofv, m.o);   assert ofv == rfv;
+   assert outside(ofv, m.o);   assert ofv == rfv;          assert unchanged(a`fields);     assert a.fields == aFF;
    assert refOK(k,ofv);
 //NO_FIELDMODES      assert modeOK(k, k.fieldModes[n], ofv);
       assert strictlyInside(k, m.o);
@@ -434,6 +437,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
      XXX :=  "outside";
    assert HighCalidFragilistic(m);
     assert (forall k <- m.m.Keys :: HighLineKV(k, m.m[k], m));
+       assert unchanged(a`fields);     assert a.fields == aFF;
  } else if strictlyInside(ofv, m.o) {
    assert strictlyInside(ofv, m.o);
    assert refOK(k,ofv);
@@ -460,6 +464,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
      assert ofv != m.o;
 //NO_FIELDMODES      assert modeOK(v, v.fieldModes[n], rfv);
      XXX :=  "inside";
+       assert unchanged(a`fields);     assert a.fields == aFF;
     }    //dodgy from here - OK from 2600 via 2783
     else {
        assert not(ofv == m.o);                 AXIOMAMFOS(ofv,m.o);                     assert ofv.AMFO != m.o.AMFO;
@@ -469,6 +474,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
        assert not(ofv.AMFO     > m.o.AMFO) && (ofv.AMFO > m.o.AMFO);
 //NO_FIELDMODES       assert modeOK(v, v.fieldModes[n], rfv);
        assert XXX != "elon";
+       assert unchanged(a`fields);     assert a.fields == aFF;
        assert false;
        return;
     }
@@ -532,7 +538,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
       // assert XXX != "elon";
    assert refOK(v,rfv); //**17Sep*/
   //  assert modeOK(v, v.fieldModes[n], rfv);
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
 ///PRECONDTIONs: RefOKGetsModeOK
   {
     var source := k;
@@ -573,7 +579,7 @@ reveal COK();  assert a.Ready(); assert a.Valid();
 //NO_FIELDMODES      assert modeOK(source, source.fieldModes[n], t);
 //NO_FIELDMODES     assert source.fieldModes == clone.fieldModes;
 //NO_FIELDMODES     assert source.fieldModes[n] == clone.fieldModes[n];
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
 label HERE:
     assert HighLineKV(t,u,m);
     assert HighCalidFragilistic(m);
@@ -624,7 +630,7 @@ assert rfv.Context(m.hns());
   //  assert (|afK -  (old(b.fields.Keys)+{n})|)  == (|afK - (b.fields.Keys)|);
    TieMeKangaDown(afK,bfK,n);
    assert  (ofd decreases to fielddiff(a,b));
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
 print "RETN Clone_Field_Map: ", fmtobj(a), " pivot:", fmtobj(m.o), "\n";
 
    assert m.SuperCalidFragilistic();                  assert m.from(m');
@@ -648,6 +654,6 @@ print "RETN Clone_Field_Map: ", fmtobj(a), " pivot:", fmtobj(m.o), "\n";
 
    assert a.Ready();    assert m.objectInKlon(a);    assert b == m.m[a];
    assert ofv.Ready();  assert m.objectInKlon(ofv);  assert rfv == m.m[ofv];
-
+       assert unchanged(a`fields);     assert a.fields == aFF;
   assert  b.fields.Keys == old(b.fields.Keys) + {n};
   }
